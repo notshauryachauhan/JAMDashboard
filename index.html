@@ -26,7 +26,7 @@ button,input,select{font:inherit;border:1px solid #373a3e;border-radius:10px;col
 .anime h1:before{content:"✦ ";color:#ffa1cf}.anime .primary{background:linear-gradient(115deg,#ffacd8,#c6bcff);clip-path:polygon(5% 0,100% 0,95% 100%,0 100%);border-radius:0}.anime .selected{background:#452542;border-color:#fa9acf}
 @media(max-width:650px){header{padding:0 3%;gap:3px}#storage{display:none}#theme{padding:6px;font-size:13px}.tools button{font-size:12px;padding:8px}.brand{font-size:16px}.brand svg{width:30px;height:30px}h1{font-size:30px}label{font-size:13px}.timerTools{margin-top:9px}.cartoonish section{box-shadow:3px 3px #08060e}}
 
-/* === Live Buzzer, Role Picker & Multiplayer Additions === */
+/* === Live Buzzer, Role Picker, Topic/Modifier Spinner & Scorecard === */
 .dot{width:8px;height:8px;border-radius:50%;background:var(--lime);display:inline-block;flex-shrink:0}
 .dot.off{background:#525860}
 .dot.warn{background:#ffa88b}
@@ -66,6 +66,9 @@ button,input,select{font:inherit;border:1px solid #373a3e;border-radius:10px;col
 .p-bar-fill{height:100%;background:var(--lime);transition:width .1s linear,background .2s}
 .p-digits{font-size:52px;font-weight:700;letter-spacing:-3px;line-height:1;font-variant-numeric:tabular-nums}
 .ban-pill{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:99px;font-size:12px;font-weight:700;background:#3a1d17;color:#ffa88b;border:1px solid #7f392c;margin-top:8px}
+.mod-banner{display:inline-flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 12px;border-radius:12px;background:#231b35;border:1px solid #7d5cff;color:#e4dcff;font-size:13px;margin-top:10px;max-width:100%}
+.mod-banner b{color:#c9b6ff}
+.mod-banner small{color:#c4bbd9;font-size:12px}
 .buzzer-btn{width:100%;min-height:195px;margin-top:16px;border-radius:26px;flex-direction:column;gap:8px;touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;transition:transform .07s,filter .12s,box-shadow .15s}
 .buzzer-btn b{font-size:36px;letter-spacing:-1px;line-height:1.05}
 .buzzer-btn small{font-size:14px;font-weight:600;color:inherit;opacity:.85}
@@ -85,11 +88,59 @@ button,input,select{font:inherit;border:1px solid #373a3e;border-radius:10px;col
 .code-input{text-transform:uppercase;font-size:26px;letter-spacing:6px;text-align:center;font-weight:700}
 .inline-dot{display:inline-flex;align-items:center;gap:7px}
 .mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px}
+
+/* Topic & Modifier Spinner Drawer */
+.spin-row{display:flex;gap:6px;align-items:stretch}
+.spin-row input{flex:1}
+.spin-btn{padding:10px 12px;white-space:nowrap;font-size:13px;flex-shrink:0}
+.spin-btn.accent{background:#293321;color:var(--lime);border-color:#53673b}
+.spin-btn.purp{background:#231b35;color:#d6c7ff;border-color:#6950c7}
+.picker-panel{margin-top:8px;padding:12px;border-radius:14px;background:#0e1013;border:1px solid var(--line)}
+.cat-tabs{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px}
+.cat-tab{padding:5px 9px;font-size:12px;border-radius:8px;background:#191c20;border:1px solid transparent;color:var(--dim)}
+.cat-tab.on{background:#293321;color:var(--lime);border-color:#53673b}
+.picker-search{padding:8px 10px;font-size:13px;margin-bottom:8px}
+.picker-list{max-height:200px;overflow-y:auto;display:flex;flex-direction:column;gap:5px;padding-right:3px}
+.picker-item{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;text-align:left;padding:8px 10px;font-size:13px;font-weight:500;background:#16191d;border:1px solid #262a2f;border-radius:9px}
+.picker-item:hover{border-color:var(--lime);background:#1d241b}
+.picker-item small{display:block;font-size:11.5px;color:var(--dim);font-weight:400;margin-top:2px}
+.stack-mini{padding:4px 8px;font-size:11px;border-radius:7px;background:#231b35;color:#d6c7ff;border:1px solid #5944a6;flex-shrink:0}
+@keyframes spinPop{0%{transform:scale(.98);opacity:.65}100%{transform:scale(1);opacity:1}}
+.spinning{animation:spinPop .14s ease-out}
+
+/* Scorecard Modal & Stat Cards */
+dialog.wide-dialog{width:min(680px,96%)}
+.sc-tabs{margin:12px 0 14px}
+.podium{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0}
+.pod-card{padding:14px 10px;border-radius:14px;background:#101215;border:1px solid var(--line);text-align:center}
+.pod-card.p1{background:linear-gradient(160deg,#26321b,#141a12);border-color:var(--lime)}
+.pod-card.p2{border-color:#687482}
+.pod-card.p3{border-color:#8a6246}
+.pod-rank{font-size:11px;letter-spacing:1.5px;font-weight:700;text-transform:uppercase;color:var(--dim)}
+.pod-card.p1 .pod-rank{color:var(--lime)}
+.pod-name{font-size:16px;font-weight:700;margin:5px 0 2px;overflow-wrap:anywhere}
+.pod-pts{font-size:26px;font-weight:700;color:var(--lime);font-variant-numeric:tabular-nums}
+.pod-card:not(.p1) .pod-pts{color:#f5f6f6}
+.awards-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0}
+.award-card{padding:12px 13px;border-radius:14px;background:#101215;border:1px solid var(--line)}
+.award-title{font-size:12px;font-weight:700;color:var(--lime);letter-spacing:.3px}
+.award-who{font-size:16px;font-weight:700;margin:4px 0 2px;overflow-wrap:anywhere}
+.award-stat{font-size:12px;color:var(--dim);line-height:1.35}
+.pulse-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:14px 0}
+.pulse-box{padding:10px 8px;border-radius:12px;background:#101215;border:1px solid var(--line);text-align:center}
+.pulse-box b{display:block;font-size:18px;color:#f5f6f6;font-variant-numeric:tabular-nums}
+.pulse-box small{font-size:11px;color:var(--dim)}
+.sc-table{width:100%;border-collapse:collapse;margin:12px 0;font-size:13px;font-variant-numeric:tabular-nums}
+.sc-table th,.sc-table td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:right}
+.sc-table th:first-child,.sc-table td:first-child{text-align:left}
+.sc-table th{font-size:11px;color:var(--dim);font-weight:700;text-transform:uppercase;letter-spacing:.5px}
+.sc-preview-wrap{margin-top:14px;border-radius:14px;overflow:hidden;border:1px solid var(--line);background:#0c0e10}
+.sc-preview-wrap canvas{display:block;width:100%;height:auto}
 .arcade .buzzer-btn.armed{box-shadow:5px 5px #c22aa9}
 .cartoonish .buzzer-btn{border-radius:30px;border:3px solid #08060e;box-shadow:5px 6px #08060e}
 .anime .buzzer-btn.armed{background:linear-gradient(120deg,#ffacd8,#c6bcff);color:#1a1026}
-@media(max-width:780px){.role-grid,.stage-grid{grid-template-columns:1fr}.stage-face{max-width:220px}.stage-face .digits{font-size:58px}.buzzer-btn{min-height:170px}.buzzer-btn b{font-size:30px}.p-digits{font-size:44px}}
-@media(max-width:650px){.brand-btn{font-size:16px}.brand-btn svg{width:30px;height:30px}.live-btn{padding:6px 8px;font-size:12px}}
+@media(max-width:780px){.role-grid,.stage-grid,.awards-grid{grid-template-columns:1fr}.pulse-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.podium{grid-template-columns:1fr}.stage-face{max-width:220px}.stage-face .digits{font-size:58px}.buzzer-btn{min-height:170px}.buzzer-btn b{font-size:30px}.p-digits{font-size:44px}}
+@media(max-width:650px){.brand-btn{font-size:16px}.brand-btn svg{width:30px;height:30px}.live-btn{padding:6px 8px;font-size:12px}.spin-row{flex-wrap:wrap}.spin-row input{min-width:100%}}
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
@@ -115,6 +166,217 @@ const FIREBASE_CONFIG = {
   databaseURL: "https://jamdashboard-3d883-default-rtdb.asia-southeast1.firebasedatabase.app"
 };
 
+// =========================================================================
+// BUILT-IN TOPIC BANK (134 Topics) & SPECIAL JAM MODIFIERS (54 Modifiers)
+// =========================================================================
+const TOPIC_BANK = [
+  // Campus & College Life (30)
+  {c:'Campus',t:'Why 8 AM lectures violate the Geneva Convention'},
+  {c:'Campus',t:'The secret economy of hostel midnight Maggi'},
+  {c:'Campus',t:'How to look deeply attentive while sleeping with your eyes open'},
+  {c:'Campus',t:'Surviving mess food: a wildlife documentary'},
+  {c:'Campus',t:'The five stages of grief after opening the attendance portal'},
+  {c:'Campus',t:'Group project teammates and where to hide their bodies'},
+  {c:'Campus',t:'A love letter to the campus dog that judges everyone'},
+  {c:'Campus',t:'Why every college club claims to be "like a family"'},
+  {c:'Campus',t:'Explaining my CGPA to relatives at a wedding'},
+  {c:'Campus',t:'The mysterious disappearance of every pen I have ever lent'},
+  {c:'Campus',t:'Preparing for an end-sem in one night: a spiritual journey'},
+  {c:'Campus',t:'The geopolitics of reserving library seats with a single water bottle'},
+  {c:'Campus',t:'Why hostel Wi-Fi only dies five minutes before a deadline'},
+  {c:'Campus',t:'Confessions of a proud backbencher'},
+  {c:'Campus',t:'How to stretch a hundred rupees until the end of the month'},
+  {c:'Campus',t:'The annual fest sponsorship pitch that nobody believes'},
+  {c:'Campus',t:'Why seniors always start sentences with "in our time"'},
+  {c:'Campus',t:'Living with a roommate who sets seventeen alarms and wakes up to none'},
+  {c:'Campus',t:'The sacred art of nodding furiously during a viva'},
+  {c:'Campus',t:'Why canteen chai tastes better than five-star coffee'},
+  {c:'Campus',t:'A crash course in pretending you read the syllabus'},
+  {c:'Campus',t:'The ancient ritual of forwarding fake "exam postponed" notices'},
+  {c:'Campus',t:'If my laptop cooling fan could testify against me in court'},
+  {c:'Campus',t:'The emotional rollercoaster of checking grades with friends watching'},
+  {c:'Campus',t:'How to survive a three-hour guest lecture on "synergy"'},
+  {c:'Campus',t:'The unspoken hierarchy of hostel washroom timings'},
+  {c:'Campus',t:'Why every engineering student secretly thinks they have a unicorn startup idea'},
+  {c:'Campus',t:'My laundry pile has finally achieved sentience'},
+  {c:'Campus',t:'The eternal myth of "I will start studying from Monday"'},
+  {c:'Campus',t:'Why professors always erase the exact line you were copying'},
+
+  // Chaos & Absurdity (28)
+  {c:'Chaos',t:'If pigeons were actually government drones currently on strike'},
+  {c:'Chaos',t:'Selling a mildly haunted ceiling fan on OLX'},
+  {c:'Chaos',t:'Where left socks actually go after entering the washing machine'},
+  {c:'Chaos',t:'I accidentally became the leader of a cult of stray cats'},
+  {c:'Chaos',t:'Negotiating a peace treaty with mosquitoes at 2 AM'},
+  {c:'Chaos',t:'If elevators made brutally honest small talk'},
+  {c:'Chaos',t:'Reviewing planet Earth as a two-star Airbnb'},
+  {c:'Chaos',t:'Explaining Indian traffic rules to an alien invasion force'},
+  {c:'Chaos',t:'Why dinosaurs really went extinct: the real cover-up'},
+  {c:'Chaos',t:'A motivational TED Talk delivered by a very tired traffic cone'},
+  {c:'Chaos',t:'What happens if gravity takes Sundays off'},
+  {c:'Chaos',t:'Defending myself in court after stealing the moon'},
+  {c:'Chaos',t:'What my fridge thinks when I open it for the sixth time in an hour'},
+  {c:'Chaos',t:'Surviving a zombie apocalypse with only a stapler and vibes'},
+  {c:'Chaos',t:'If chairs could file complaints about our posture'},
+  {c:'Chaos',t:'Pitching "water" to Shark Tank investors'},
+  {c:'Chaos',t:'Why time travellers flat-out refuse to visit this decade'},
+  {c:'Chaos',t:'A heartfelt breakup speech to my snooze button'},
+  {c:'Chaos',t:'If dogs could leave Google reviews for their owners'},
+  {c:'Chaos',t:'How to politely tell the ghost in your room to pay half the rent'},
+  {c:'Chaos',t:'Running for Prime Minister on a manifesto of mandatory afternoon naps'},
+  {c:'Chaos',t:'If mirrors showed our search history instead of our reflection'},
+  {c:'Chaos',t:'Teaching a medieval knight how to scan a UPI QR code'},
+  {c:'Chaos',t:'Why bananas are objectively the most suspicious fruit'},
+  {c:'Chaos',t:'A guided tour of the inside of my brain during an exam'},
+  {c:'Chaos',t:'Convincing a great white shark to go vegetarian'},
+  {c:'Chaos',t:'Why autocorrect is secretly plotting my social downfall'},
+  {c:'Chaos',t:'What would happen if rain suddenly decided to fall upwards'},
+
+  // Tech, Internet & Modern Life (26)
+  {c:'Tech',t:'Why AI can write poetry but still cannot fold a fitted bedsheet'},
+  {c:'Tech',t:'The unwritten laws of the extended family WhatsApp group'},
+  {c:'Tech',t:'My weekly screen time report is basically a cry for help'},
+  {c:'Tech',t:'Why "just one more reel" is the biggest lie in human history'},
+  {c:'Tech',t:'Life before Ctrl+Z was pure barbarism'},
+  {c:'Tech',t:'Sending a risky text and immediately tossing the phone across the bed'},
+  {c:'Tech',t:'Why every single app now desperately wants to be a social network'},
+  {c:'Tech',t:'The cold sweat of accidentally liking a photo from 2019'},
+  {c:'Tech',t:'How LinkedIn turned making instant noodles into a B2B leadership lesson'},
+  {c:'Tech',t:'Explaining internet memes to parents without losing your mind'},
+  {c:'Tech',t:'Why 1% phone battery lasts longer than 50%'},
+  {c:'Tech',t:'The emotional damage of "seen two hours ago"'},
+  {c:'Tech',t:'If my Spotify Wrapped was submitted as psychological evidence'},
+  {c:'Tech',t:'Why using light mode should be a punishable offence'},
+  {c:'Tech',t:'The fine art of typing "LMAO" with a completely stone-cold face'},
+  {c:'Tech',t:'Why Terms and Conditions could legally own my soul and I would still click Agree'},
+  {c:'Tech',t:'The sheer panic when someone unexpectedly says "share your screen"'},
+  {c:'Tech',t:'Ordering food online while staring directly at groceries in the kitchen'},
+  {c:'Tech',t:'Why modern passwords require a haiku, a symbol, and a blood sample'},
+  {c:'Tech',t:'The silent civil war between forty-seven open Chrome tabs'},
+  {c:'Tech',t:'If Google Maps spoke with pure Indian uncle energy'},
+  {c:'Tech',t:'Why Bluetooth refuses to connect only when you are in a rush'},
+  {c:'Tech',t:'Surviving twenty-four hours without internet: a horror story'},
+  {c:'Tech',t:'The unhinged confidence of sending a four-minute voice note'},
+  {c:'Tech',t:'Why people say "let us catch up soon" and vanish for three years'},
+  {c:'Tech',t:'If phone notifications were delivered by screaming owls'},
+
+  // Desi & Everyday Relatable (26)
+  {c:'Desi',t:'The diplomatic art of bargaining with an auto driver'},
+  {c:'Desi',t:'Why Indian parents treat a fan running in an empty room like a felony'},
+  {c:'Desi',t:'The sacred plastic bag full of smaller plastic bags'},
+  {c:'Desi',t:'Surviving a big fat wedding where you only know the caterer'},
+  {c:'Desi',t:'Why "two minutes" in India means anywhere between ten and eternity'},
+  {c:'Desi',t:'The Olympic sport of boarding a crowded train with dignity'},
+  {c:'Desi',t:'Why every Parle-G falls into the chai at the exact worst millisecond'},
+  {c:'Desi',t:'How moms instantly find things that literally did not exist five seconds ago'},
+  {c:'Desi',t:'Trying to leave a relative’s house in under forty-five minutes'},
+  {c:'Desi',t:'Why the TV remote only works after you slap it twice'},
+  {c:'Desi',t:'The intense rivalry between neighbourhood uncles on a morning walk'},
+  {c:'Desi',t:'Why every gully cricket match ends in a Supreme Court-level dispute'},
+  {c:'Desi',t:'The lifelong betrayal of opening a cookie tin to find sewing needles'},
+  {c:'Desi',t:'Why summer power cuts possess impeccable comedic timing'},
+  {c:'Desi',t:'How to look deeply productive when guests arrive unannounced'},
+  {c:'Desi',t:'The cold war over sharing an armrest on a flight or train'},
+  {c:'Desi',t:'Why we say "accha theek hai" when nothing is remotely theek'},
+  {c:'Desi',t:'The godlike power of turning the Wi-Fi router off and back on'},
+  {c:'Desi',t:'Why everyone around you instantly becomes a doctor when you sneeze once'},
+  {c:'Desi',t:'The cursed physics of always picking the slowest billing queue'},
+  {c:'Desi',t:'Why winter mornings turn ordinary people into dramatic philosophers'},
+  {c:'Desi',t:'The art of pretending you did not hear the doorbell'},
+  {c:'Desi',t:'Why "just one small bite" from a friend consumes half the samosa'},
+  {c:'Desi',t:'Decoding what "we will see" actually meant during childhood'},
+  {c:'Desi',t:'The dramatic courtroom saga of splitting a restaurant bill'},
+  {c:'Desi',t:'Why every Indian household owns a steel glass older than the kids'},
+
+  // Classic & Philosophical JAM (24)
+  {c:'Classic',t:'Everything I know about life I learned from cartoons'},
+  {c:'Classic',t:'A passionate defence of doing absolutely nothing'},
+  {c:'Classic',t:'Why villains always have infinitely better outfits'},
+  {c:'Classic',t:'If silence came with a physical volume knob'},
+  {c:'Classic',t:'Things that make complete sense at 3 AM and nowhere else'},
+  {c:'Classic',t:'The most useless superpower I would still happily accept'},
+  {c:'Classic',t:'Why Monday gets blamed for every mistake Sunday night made'},
+  {c:'Classic',t:'A formal eulogy for my attention span'},
+  {c:'Classic',t:'Why nostalgia is the greatest scam ever invented'},
+  {c:'Classic',t:'If personal luck were traded on the stock market'},
+  {c:'Classic',t:'The razor-thin line between bravery and terrible decision-making'},
+  {c:'Classic',t:'Why coming in second place is funnier than winning'},
+  {c:'Classic',t:'What would happen if we could mute people in real life'},
+  {c:'Classic',t:'The greatest invention humanity shamelessly takes for granted'},
+  {c:'Classic',t:'Why rumours travel significantly faster than the speed of light'},
+  {c:'Classic',t:'A tactical survival guide for awkward elevator rides'},
+  {c:'Classic',t:'Why perfection is wildly overrated'},
+  {c:'Classic',t:'If dreams came with Marvel-style post-credit scenes'},
+  {c:'Classic',t:'The secret civilisation thriving under my sofa'},
+  {c:'Classic',t:'Why the sharpest comeback always arrives three days too late'},
+  {c:'Classic',t:'A formal written apology to my future self'},
+  {c:'Classic',t:'Why small talk should be outlawed worldwide'},
+  {c:'Classic',t:'If brutal honesty were legally mandatory for one hour'},
+  {c:'Classic',t:'What actually happens after "happily ever after"'}
+];
+
+const MODIFIER_BANK = [
+  // Letter & Word Bans (22)
+  {c:'Bans',n:"No letter 'E'",d:"Any word containing the letter E is a foul."},
+  {c:'Bans',n:"No letter 'A'",d:"Avoid the letter A in every word you speak."},
+  {c:'Bans',n:"No letter 'S'",d:"Zero S's — no plurals, no 'is', no 'so'."},
+  {c:'Bans',n:"No letter 'T'",d:"Goodbye 'the', 'that', 'to', and 'it'."},
+  {c:'Bans',n:"No letter 'I'",d:"No 'I', 'in', 'is', or any word with the letter I."},
+  {c:'Bans',n:"No letter 'R'",d:"Drop the letter R from your entire vocabulary."},
+  {c:'Bans',n:"No letter 'N'",d:"No words containing the letter N."},
+  {c:'Bans',n:"No letter 'O'",d:"Zero O's allowed anywhere in your speech."},
+  {c:'Bans',n:"No 4-letter words (full round)",d:"Prelims 4-letter ban starts right from 0:00!"},
+  {c:'Bans',n:"No 3-letter words",d:"Ban 'the', 'and', 'for', 'but', 'you', 'all'..."},
+  {c:'Bans',n:"No words over 6 letters",d:"Keep every single word 6 letters or shorter."},
+  {c:'Bans',n:"Only 4+ letter words",d:"No tiny glue words like 'I', 'a', 'to', 'is', 'the'."},
+  {c:'Bans',n:"No pronouns",d:"Ban I, me, my, you, he, she, it, we, they, them."},
+  {c:'Bans',n:"No conjunctions",d:"Zero 'and', 'but', 'or', 'so', 'because', 'yet'."},
+  {c:'Bans',n:"No articles (a / an / the)",d:"Drop 'a', 'an', and 'the' completely."},
+  {c:'Bans',n:"No adjectives",d:"No describing words — pure nouns and verbs!"},
+  {c:'Bans',n:"No '-ing' words",d:"Avoid every word ending in -ing."},
+  {c:'Bans',n:"No double letters",d:"Words like 'good', 'all', 'really', 'coffee' are illegal."},
+  {c:'Bans',n:"No numbers or colours",d:"Mentioning any number, count, or colour is a foul."},
+  {c:'Bans',n:"Taboo Topic Words",d:"You cannot say ANY word that appears in the topic title!"},
+  {c:'Bans',n:"Consonant Starts Only",d:"No word may begin with A, E, I, O, or U."},
+  {c:'Bans',n:"Monosyllables Only",d:"Every single word must be one syllable only!"},
+
+  // Structural & Wordplay Twists (14)
+  {c:'Twists',n:"Rhyming JAM",d:"Every sentence or phrase must rhyme with the previous one."},
+  {c:'Twists',n:"Alphabet JAM (A → Z)",d:"Each new sentence starts with the next letter of the alphabet."},
+  {c:'Twists',n:"Questions Only",d:"Every single sentence must be phrased as a question!"},
+  {c:'Twists',n:"Third-Person Only",d:"Refer to yourself strictly by name or third person."},
+  {c:'Twists',n:"Alliteration JAM",d:"Pack sentences with words sharing the same starting sound."},
+  {c:'Twists',n:"Past Tense Only",d:"Narrate everything strictly in the past tense."},
+  {c:'Twists',n:"Future Tense Only",d:"Predict everything as if it has not happened yet."},
+  {c:'Twists',n:"Reverse Chronology",d:"Tell the story strictly backwards from ending to start."},
+  {c:'Twists',n:"Word-Chain JAM",d:"Start each sentence with the last word of the previous one."},
+  {c:'Twists',n:"Opposite Day",d:"Argue the exact opposite stance of the topic!"},
+  {c:'Twists',n:"No Adjacent Same-Initials",d:"No two consecutive words can start with the same letter."},
+  {c:'Twists',n:"Mandatory Catchphrase",d:"Weave in 'legally speaking' at least once every turn."},
+  {c:'Twists',n:"Acrostic (J-A-M-M-A-S-T-E-R)",d:"Sentence starters spell J-A-M-M-A-S-T-E-R in order."},
+  {c:'Twists',n:"One-Breath Sprints",d:"Keep sentences ultra-short (max 6 words per sentence)."},
+
+  // Persona & Delivery Styles (18)
+  {c:'Personas',n:"Dramatic TV Soap Opera",d:"Deliver every sentence like a shocking plot twist."},
+  {c:'Personas',n:"IPL Last-Ball Commentator",d:"High-voltage sports commentary cadence!"},
+  {c:'Personas',n:"Breaking News Anchor",d:"Urgent primetime studio voice and ticker energy."},
+  {c:'Personas',n:"Conspiracy Theorist",d:"Connect the topic to shadowy elites and 'wake up!'"},
+  {c:'Personas',n:"Shakespearean Theatre",d:"Speak with grand Elizabethan drama and flair."},
+  {c:'Personas',n:"Whisper / ASMR JAM",d:"Intense library-whisper volume only — no raising voice!"},
+  {c:'Personas',n:"Auctioneer Cadence",d:"Rapid-fire auction energy without tripping over words."},
+  {c:'Personas',n:"Slow-Motion Delivery",d:"Speak dramatically slow without triggering hesitation!"},
+  {c:'Personas',n:"Explaining to an Alien",d:"Assume the listener has never heard of human customs."},
+  {c:'Personas',n:"Peak Mohalla Uncle / Auntie",d:"Deliver the entire speech with judgemental neighbourhood energy."},
+  {c:'Personas',n:"Bollywood Climax Monologue",d:"Maximum filmi emotion and theatrical pauses (careful!)."},
+  {c:'Personas',n:"2 AM Infomercial Pitch",d:"Sell the topic like a miracle kitchen gadget."},
+  {c:'Personas',n:"Courtroom Defence Lawyer",d:"Argue the topic like a high-stakes closing statement."},
+  {c:'Personas',n:"Stand-up Comedian",d:"Deliver every line with crowd-work setup & punchline rhythm."},
+  {c:'Personas',n:"LinkedIn Hustle Guru",d:"Turn the topic into a cringey corporate leadership lesson."},
+  {c:'Personas',n:"Pirate Captain",d:"Swashbuckling high-seas energy (watch out for slang fouls!)."},
+  {c:'Personas',n:"3 AM Existential Philosopher",d:"Deeply overthink every mundane detail of the topic."},
+  {c:'Personas',n:"Museum Tour Guide",d:"Narrate everything as if leading tourists down a gallery."}
+];
+
 const $=id=>document.getElementById(id), app=$('app'), box=$('box'), key='jam.local.4';
 const esc=x=>String(x??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;');
 const pad=x=>String(x).padStart(2,'0'), sign=x=>x>0?'+'+x:x;
@@ -132,14 +394,16 @@ const icons={
   copy:'M9 9h11v11H9zM5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1',
   tv:'M2 7h20v12H2zM8 21h8M12 19v2',
   zap:'M13 2 3 14h7l-1 8 10-12h-7z',
-  shield:'M12 2 4 5v6c0 5 3.4 9.7 8 11 4.6-1.3 8-6 8-11V5z'
+  shield:'M12 2 4 5v6c0 5 3.4 9.7 8 11 4.6-1.3 8-6 8-11V5z',
+  dice:'M4 4h16v16H4zM9 9h.01M15 9h.01M12 12h.01M9 15h.01M15 15h.01',
+  trophy:'M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4zM7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3',
+  share:'M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7M16 6l-4-4-4 4M12 2v13',
+  download:'M12 3v12m0 0-4-4m4 4 4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2',
+  edit:'M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z'
 };
 const icon=k=>'<svg aria-hidden=true viewBox="0 0 24 24"><path d="'+icons[k]+'"/></svg>';
 
 // App mode & URL routing
-// Bare link => 'landing' (choose Player vs JAM Master)
-// ?host=1   => 'host' (resumes Master seamlessly on refresh)
-// ?room=XYZ => 'player' (or 'stage' with &view=stage)
 const params=new URLSearchParams(location.search);
 const urlRoom=(params.get('room')||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6);
 const urlView=(params.get('view')||'').toLowerCase();
@@ -150,6 +414,8 @@ let appMode=urlRoom?(urlView==='stage'?'stage':'player'):(urlHost?'host':'landin
 // Local game state (Host)
 let s, pre=true, running=false, startAt, base, ctx, sound=true, lastSave=0, activeModal='';
 try{s=JSON.parse(localStorage.getItem(key))}catch{}
+let usedTopics=new Set(), usedMods=new Set();
+let topicCat='All', modCat='All', pickerOpen='';
 
 // Firebase & Live Room state
 let fbApp=null, fbDb=null, fbUrlInUse='', fbConnected=false, serverOffset=0;
@@ -190,7 +456,7 @@ let remote={
   refs:{state:null,meta:null,presence:null,buzz:null,myPresence:null}
 };
 
-// Screen Wake Lock (prevents phones from dimming mid-round!)
+// Screen Wake Lock
 let wakeLock=null;
 async function keepAwake(on){
   if(!('wakeLock' in navigator))return;
@@ -231,6 +497,7 @@ function ruleChime(win){
   if(win){beep(587,.11,.15);setTimeout(()=>beep(880,.2,.16),95)}
   else{beep(260,.22,.16)}
 }
+function spinTick(){audio();beep(520+Math.random()*260,.04,.07)}
 function volume(){$('sound').innerHTML=icon(sound?'sound':'mute');$('sound').title=sound?'Mute cues':'Enable cues'}
 $('sound').onclick=()=>{sound=!sound;volume();audio();beep(760,.22)};volume();
 
@@ -304,7 +571,7 @@ function makeQrHtml(text){
 function copyText(txt,btn){
   navigator.clipboard?.writeText(txt).then(()=>{
     if(btn){let old=btn.textContent;btn.textContent='Copied!';setTimeout(()=>btn.textContent=old,1400)}
-  }).catch(()=>{prompt('Copy this link:',txt)});
+  }).catch(()=>{prompt('Copy this:',txt)});
 }
 
 function updateHeaderControls(){
@@ -358,6 +625,664 @@ function goHome(){
 }
 
 // =========================================================================
+// TOPIC SPINNER & SPECIAL JAM MODIFIERS ENGINE
+// =========================================================================
+function findModDesc(modStr){
+  if(!modStr)return '';
+  let parts=modStr.split(/\s*\+\s*/).map(p=>p.trim()).filter(Boolean);
+  let descs=parts.map(p=>MODIFIER_BANK.find(m=>m.n.toLowerCase()===p.toLowerCase())?.d).filter(Boolean);
+  return descs.join(' · ');
+}
+
+function modBannerHtml(modStr,compact=false){
+  if(!modStr||!modStr.trim())return '';
+  let desc=findModDesc(modStr);
+  return `<div class=mod-banner><b>⚡ ${esc(modStr)}</b>${desc&&!compact?`<small>${esc(desc)}</small>`:''}</div>`;
+}
+
+let spinTimerTopic=null, spinTimerMod=null;
+function spinTopic(){
+  let inp=$('topic');
+  if(!inp)return;
+  let pool=topicCat==='All'?TOPIC_BANK:TOPIC_BANK.filter(x=>x.c===topicCat);
+  let fresh=pool.filter(x=>!usedTopics.has(x.t));
+  if(!fresh.length){usedTopics.clear();fresh=pool}
+  clearInterval(spinTimerTopic);
+  let steps=0;
+  spinTimerTopic=setInterval(()=>{
+    let pick=fresh[Math.floor(Math.random()*fresh.length)];
+    inp.value=pick.t;
+    inp.classList.remove('spinning');void inp.offsetWidth;inp.classList.add('spinning');
+    spinTick();
+    if(++steps>=6){
+      clearInterval(spinTimerTopic);
+      usedTopics.add(pick.t);
+    }
+  },55);
+}
+
+function spinModifier(){
+  let inp=$('modifier');
+  if(!inp)return;
+  let pool=modCat==='All'?MODIFIER_BANK:MODIFIER_BANK.filter(x=>x.c===modCat);
+  let fresh=pool.filter(x=>!usedMods.has(x.n));
+  if(!fresh.length){usedMods.clear();fresh=pool}
+  clearInterval(spinTimerMod);
+  let steps=0;
+  spinTimerMod=setInterval(()=>{
+    let pick=fresh[Math.floor(Math.random()*fresh.length)];
+    inp.value=pick.n;
+    inp.classList.remove('spinning');void inp.offsetWidth;inp.classList.add('spinning');
+    updateModHint();
+    spinTick();
+    if(++steps>=6){
+      clearInterval(spinTimerMod);
+      usedMods.add(pick.n);
+    }
+  },55);
+}
+
+function updateModHint(){
+  let el=$('modHint'), inp=$('modifier');
+  if(!el||!inp)return;
+  let d=findModDesc(inp.value.trim());
+  el.textContent=d||(inp.value.trim()?'Custom modifier — synced live to all phones & projector.':'Optional twist synced live to every player phone & projector.');
+}
+
+function togglePicker(which){
+  pickerOpen=(pickerOpen===which)?'':which;
+  let tp=$('topicPicker'), mp=$('modPicker');
+  if(tp)tp.hidden=pickerOpen!=='topic';
+  if(mp)mp.hidden=pickerOpen!=='mod';
+  if(pickerOpen==='topic')renderTopicPicker();
+  if(pickerOpen==='mod')renderModPicker();
+}
+
+function renderTopicPicker(){
+  let el=$('topicPicker');
+  if(!el)return;
+  let cats=['All','Campus','Chaos','Tech','Desi','Classic'];
+  let q=($('topicSearch')?.value||'').trim().toLowerCase();
+  let items=TOPIC_BANK.filter(x=>(topicCat==='All'||x.c===topicCat)&&(!q||x.t.toLowerCase().includes(q)||x.c.toLowerCase().includes(q)));
+  let listEl=$('topicPickerList');
+  if(!listEl){
+    el.innerHTML=`<div class=cat-tabs id=topicCatTabs></div><input id=topicSearch class=picker-search placeholder="Search ${TOPIC_BANK.length} topics…" oninput="renderTopicPicker()"><div id=topicPickerList class=picker-list></div>`;
+  }
+  $('topicCatTabs').innerHTML=cats.map(c=>`<button type=button class="cat-tab ${topicCat===c?'on':''}" onclick="topicCat='${c}';renderTopicPicker()">${c}</button>`).join('');
+  $('topicPickerList').innerHTML=items.map(x=>`<button type=button class=picker-item onclick="pickTopic(${TOPIC_BANK.indexOf(x)})"><span>${esc(x.t)}</span><small style="flex-shrink:0">${esc(x.c)}</small></button>`).join('')||'<small>No matching topics.</small>';
+}
+
+function pickTopic(idx){
+  let x=TOPIC_BANK[idx];
+  if(!x||!$('topic'))return;
+  $('topic').value=x.t;
+  usedTopics.add(x.t);
+  togglePicker('');
+}
+
+function renderModPicker(){
+  let el=$('modPicker');
+  if(!el)return;
+  let cats=['All','Bans','Twists','Personas'];
+  let q=($('modSearch')?.value||'').trim().toLowerCase();
+  let items=MODIFIER_BANK.filter(x=>(modCat==='All'||x.c===modCat)&&(!q||x.n.toLowerCase().includes(q)||x.d.toLowerCase().includes(q)||x.c.toLowerCase().includes(q)));
+  let listEl=$('modPickerList');
+  if(!listEl){
+    el.innerHTML=`<div class=cat-tabs id=modCatTabs></div><input id=modSearch class=picker-search placeholder="Search ${MODIFIER_BANK.length} modifiers…" oninput="renderModPicker()"><div id=modPickerList class=picker-list></div>`;
+  }
+  $('modCatTabs').innerHTML=cats.map(c=>`<button type=button class="cat-tab ${modCat===c?'on':''}" onclick="modCat='${c}';renderModPicker()">${c}</button>`).join('');
+  $('modPickerList').innerHTML=items.map(x=>{
+    let idx=MODIFIER_BANK.indexOf(x);
+    return `<div class=picker-item style="cursor:pointer" onclick="pickMod(${idx},false)"><div><b>${esc(x.n)}</b><small>${esc(x.d)}</small></div><button type=button class=stack-mini title="Stack with current modifier" onclick="event.stopPropagation();pickMod(${idx},true)">+ Stack</button></div>`;
+  }).join('')||'<small>No matching modifiers.</small>';
+}
+
+function pickMod(idx,stack=false){
+  let x=MODIFIER_BANK[idx], inp=$('modifier');
+  if(!x||!inp)return;
+  if(stack&&inp.value.trim()){
+    let cur=inp.value.split(/\s*\+\s*/).map(v=>v.trim()).filter(Boolean);
+    if(!cur.some(v=>v.toLowerCase()===x.n.toLowerCase()))cur.push(x.n);
+    inp.value=cur.join(' + ').slice(0,180);
+  }else{
+    inp.value=x.n;
+  }
+  usedMods.add(x.n);
+  updateModHint();
+  if(!stack)togglePicker('');
+}
+
+function editRoundDetails(){
+  if(running||!s)return;
+  let a=r();
+  pickerOpen='';
+  activeModal='editround';
+  box.classList.add('wide-dialog');
+  modal('Edit Topic & Modifier',`
+    <p>Update the topic or drop a surprise modifier — syncs live to every player phone and the projector.</p>
+    <label for=topic>Topic <small>· optional</small></label>
+    <div class=spin-row>
+      <input id=topic maxlength=180 placeholder="Enter a topic or spin" value="${esc(a.topic||'')}">
+      <button type=button class="spin-btn accent" onclick="spinTopic()" title="Random topic">${icon('dice')}Spin</button>
+      <button type=button class=spin-btn onclick="togglePicker('topic')">Topics (${TOPIC_BANK.length})</button>
+    </div>
+    <div id=topicPicker class=picker-panel hidden></div>
+    <label for=modifier>Special JAM Modifier <small>· optional</small></label>
+    <div class=spin-row>
+      <input id=modifier maxlength=180 placeholder="None · spin or browse twists" value="${esc(a.modifier||'')}" oninput="updateModHint()">
+      <button type=button class="spin-btn purp" onclick="spinModifier()" title="Random modifier">${icon('dice')}Spin</button>
+      <button type=button class=spin-btn onclick="togglePicker('mod')">Twists (${MODIFIER_BANK.length})</button>
+      <button type=button class=ghost aria-label="Clear modifier" onclick="$('modifier').value='';updateModHint()">${icon('x')}</button>
+    </div>
+    <small id=modHint style="display:block;margin-top:6px"></small>
+    <div id=modPicker class=picker-panel hidden></div>
+    <button class="wide primary actions" id=saveDetailsBtn>Save &amp; Sync</button>
+  `);
+  updateModHint();
+  $('saveDetailsBtn').onclick=()=>{
+    a.topic=$('topic').value.trim();
+    a.modifier=$('modifier').value.trim();
+    box.close();
+    save();
+    show();
+  };
+}
+
+// =========================================================================
+// STATS ENGINE & SHAREABLE SCORECARD (HTML + HIGH-RES CANVAS PNG + WHATSAPP)
+// =========================================================================
+function computeStats(rounds, names, label=''){
+  const n=names.length;
+  let P=names.map((nm,i)=>({
+    i, name:nm,
+    talkMs:0, talkPts:0, objPts:0, bonusPts:0, otherPts:0, total:0,
+    correct:0, wrong:0, totalBuzzes:0, accuracy:null,
+    firstBuzzes:0, targeted:0, survived:0, takenDown:0,
+    longestStreakMs:0, shortestStintMs:Infinity, turnsCount:0,
+    bestLiveGapSum:0, liveFirsts:0
+  }));
+
+  let totalJams=0, totalCorrect=0, totalWrong=0, majorCount=0, minorCount=0;
+  let reasonCounts={}, totalTurns=0, totalTurnMs=0, totalElapsedMs=0;
+  let closestGapMs=Infinity, closestGapPair='';
+
+  for(let a of rounds){
+    totalElapsedMs+=(a.time||0);
+    for(let i=0;i<n;i++){
+      let ms=a.ms?.[i]||0;
+      P[i].talkMs+=ms;
+      P[i].talkPts+=secs(ms);
+    }
+
+    // Build merged speaking stints (merge consecutive turns by same speaker if no JAM happened between them)
+    let jamTimes=new Set((a.events||[]).filter(e=>e.kind==='JAM').map(e=>Math.round(e.at)));
+    let validJamTimes=new Set((a.events||[]).filter(e=>e.kind==='JAM'&&e.delta>0).map(e=>Math.round(e.at)));
+    let stints=[];
+    for(let u of (a.turns||[])){
+      let dur=Math.max(0,(u.end||0)-(u.start||0));
+      if(dur<50)continue;
+      let prev=stints.at(-1);
+      if(prev&&prev.i===u.i&&!jamTimes.has(Math.round(prev.end))){
+        prev.end=u.end;
+        prev.dur+=dur;
+      }else{
+        stints.push({i:u.i,start:u.start,end:u.end,dur});
+      }
+    }
+    for(let st of stints){
+      if(!P[st.i])continue;
+      P[st.i].turnsCount++;
+      totalTurns++;
+      totalTurnMs+=st.dur;
+      if(st.dur>P[st.i].longestStreakMs)P[st.i].longestStreakMs=st.dur;
+      // Shortest stint counts if they actually got successfully JAMmed (or stint >= 250ms & < round limit)
+      let wasCut=validJamTimes.has(Math.round(st.end));
+      if((wasCut&&st.dur>=150)||(stints.length>1&&st.dur>=300&&st.end<(a.limit||60000))){
+        if(st.dur<P[st.i].shortestStintMs)P[st.i].shortestStintMs=st.dur;
+      }
+    }
+
+    // Process events
+    let events=a.events||[];
+    for(let e of events){
+      let p=P[e.i];
+      if(!p)continue;
+      if(e.kind==='JAM'){
+        totalJams++;
+        p.objPts+=e.delta;
+        p.totalBuzzes++;
+        if(e.delta>0){p.correct++;totalCorrect++}
+        else if(e.delta<0){p.wrong++;totalWrong++}
+        if(Math.abs(e.delta)>=5)majorCount++;else minorCount++;
+        if(e.reason)reasonCounts[e.reason]=(reasonCounts[e.reason]||0)+1;
+        if(e.buzzRank===1||e.order===1||(!e.order&&!e.buzzRank))p.firstBuzzes++;
+        if(e.fromLive&&e.buzzRank===1)p.liveFirsts++;
+        if(e.buzzGapMs>0&&e.buzzGapMs<closestGapMs){
+          closestGapMs=e.buzzGapMs;
+          closestGapPair=`${e.firstName||'#1'} vs ${names[e.i]}`;
+        }
+        if(P[e.old]&&e.old!==e.i){
+          P[e.old].targeted++;
+          if(e.delta<0)P[e.old].survived++;
+          else if(e.delta>0)P[e.old].takenDown++;
+        }
+      }else if(e.kind==='Bonus'){
+        p.bonusPts+=e.delta;
+      }else if(e.kind==='Penalty'||e.kind==='Edit'){
+        p.otherPts+=e.delta;
+      }
+    }
+  }
+
+  let sumTalkMs=P.reduce((v,p)=>v+p.talkMs,0);
+  P.forEach(p=>{
+    p.total=p.talkPts+p.objPts+p.bonusPts+p.otherPts;
+    p.accuracy=p.totalBuzzes?Math.round(100*p.correct/p.totalBuzzes):null;
+    p.talkShare=sumTalkMs?Math.round(100*p.talkMs/sumTalkMs):0;
+    if(!Number.isFinite(p.shortestStintMs))p.shortestStintMs=null;
+  });
+
+  let standings=[...P].sort((a,b)=>(b.total-a.total)||(b.talkMs-a.talkMs)||(b.correct-a.correct));
+  let topReasons=Object.entries(reasonCounts).sort((a,b)=>b[1]-a[1]);
+  let topReason=topReasons[0]?{name:topReasons[0][0],count:topReasons[0][1]}:null;
+
+  // Build fun superlative awards (up to 6)
+  let awards=[];
+  let pickMax=(arr,fn)=>arr.reduce((best,cur)=>(!best||fn(cur)>fn(best)?cur:best),null);
+  let pickMin=(arr,fn)=>arr.reduce((best,cur)=>(!best||fn(cur)<fn(best)?cur:best),null);
+
+  // 1. Iron Lungs (Longest Streak)
+  let iron=pickMax(P.filter(p=>p.longestStreakMs>=1500),p=>p.longestStreakMs);
+  if(iron)awards.push({icon:'🎤',title:'Iron Lungs',who:iron.name,stat:`${(iron.longestStreakMs/1000).toFixed(1)}s uninterrupted · ${iron.talkShare}% floor time`});
+
+  // 2. Sniper Ears (Best Accuracy)
+  let snipers=P.filter(p=>p.correct>=1);
+  if(snipers.length){
+    let best=snipers.sort((a,b)=>(b.accuracy-a.accuracy)||(b.correct-a.correct)||(b.objPts-a.objPts))[0];
+    awards.push({icon:'🎯',title:'Sniper Ears',who:best.name,stat:`${best.correct}/${best.totalBuzzes} correct (${best.accuracy}%) · ${sign(best.objPts)} pts`});
+  }
+
+  // 3. Trigger Happy (Most Wrong Buzzes)
+  let trig=pickMax(P.filter(p=>p.wrong>=1),p=>p.wrong*100+(100-(p.accuracy??100)));
+  if(trig)awards.push({icon:'🚨',title:'Trigger Happy',who:trig.name,stat:`${trig.wrong} wrong ${trig.wrong===1?'call':'calls'} (${trig.correct}/${trig.totalBuzzes} hit rate)`});
+
+  // 4. Teflon Speaker (Most Failed Objections Survived)
+  let tef=pickMax(P.filter(p=>p.survived>=1),p=>p.survived*10+p.talkPts/100);
+  if(tef)awards.push({icon:'🛡️',title:'Teflon Speaker',who:tef.name,stat:`Shrugged off ${tef.survived} failed ${tef.survived===1?'JAM':'JAMs'} on the floor`});
+
+  // 5. Public Enemy #1 (Most Targeted)
+  let enemy=pickMax(P.filter(p=>p.targeted>=2),p=>p.targeted*10+p.takenDown);
+  if(enemy&&(!tef||enemy.i!==tef.i||awards.length<4)){
+    awards.push({icon:'🧲',title:'Public Enemy #1',who:enemy.name,stat:`Buzzed against ${enemy.targeted} times (${enemy.takenDown} landed)`});
+  }
+
+  // 6. Fastest Finger (Most #1 Buzzes)
+  let fast=pickMax(P.filter(p=>p.firstBuzzes>=2),p=>p.firstBuzzes*10+p.liveFirsts);
+  if(fast)awards.push({icon:'⚡',title:'Fastest Finger',who:fast.name,stat:`First on the buzzer ${fast.firstBuzzes} times`});
+
+  // 7. Blink & Miss (Shortest Speaking Stint)
+  let blink=pickMin(P.filter(p=>p.shortestStintMs!==null&&p.shortestStintMs<12000),p=>p.shortestStintMs);
+  if(blink&&awards.length<6){
+    awards.push({icon:'🤏',title:'Blink & Miss',who:blink.name,stat:`Cut off after just ${(blink.shortestStintMs/1000).toFixed(2)}s on the floor`});
+  }
+
+  // 8. Crowd Favourite (Most Bonus Points)
+  let fav=pickMax(P.filter(p=>p.bonusPts>0),p=>p.bonusPts);
+  if(fav&&awards.length<6){
+    awards.push({icon:'✨',title:'Crowd Favourite',who:fav.name,stat:`+${fav.bonusPts} bonus pts from the JAM Master`});
+  }
+
+  // 9. Silent Assassin fallback
+  if(awards.length<4){
+    let quiet=P.filter(p=>p.totalBuzzes===0&&p.talkMs>0).sort((a,b)=>b.total-a.total)[0];
+    if(quiet)awards.push({icon:'🧊',title:'Silent Assassin',who:quiet.name,stat:`0 buzzes, ${secs(quiet.talkMs)}s spoken, ${quiet.total} pts`});
+  }
+
+  let lastR=rounds.at(-1)||{};
+  return {
+    label,
+    roundCount:rounds.length,
+    topic:rounds.length===1?(lastR.topic||'Just a Minute'):`${rounds.length}-Round Session`,
+    modifier:rounds.length===1?(lastR.modifier||''):'',
+    format:rounds.length===1?`${lastR.pre?'Prelims':'Standard'} · ${lastR.multi?'Multi':'Single'} Buzzer`:`Cumulative across ${rounds.length} rounds`,
+    standings:standings.map(p=>({
+      name:p.name, talkSec:secs(p.talkMs), talkMs:p.talkMs, talkShare:p.talkShare,
+      objPts:p.objPts, bonusPts:p.bonusPts, total:p.total,
+      correct:p.correct, wrong:p.wrong, totalBuzzes:p.totalBuzzes, accuracy:p.accuracy,
+      longestSec:+(p.longestStreakMs/1000).toFixed(1)
+    })),
+    awards:awards.slice(0,6),
+    room:{
+      totalJams, totalCorrect, totalWrong,
+      accuracy:totalJams?Math.round(100*totalCorrect/totalJams):null,
+      majorCount, minorCount,
+      topReason,
+      totalTurns,
+      avgTurnSec:totalTurns?+(totalTurnMs/totalTurns/1000).toFixed(1):0,
+      closestGapMs:Number.isFinite(closestGapMs)?closestGapMs:null,
+      closestGapPair
+    }
+  };
+}
+
+let scScope='round', scData=null;
+function openScorecard(scope='round', remoteSummary=null){
+  if(remoteSummary){
+    scData=remoteSummary;
+    scScope='round';
+    renderScorecardModal(false);
+    return;
+  }
+  if(!s)return;
+  let hasMulti=s.history.length>0;
+  scScope=(scope==='game'&&hasMulti)?'game':'round';
+  let rounds=scScope==='game'?[...s.history,r()]:[r()];
+  let lbl=scScope==='game'?`OVERALL · ${rounds.length} ROUNDS`:`ROUND ${pad(s.history.length+1)} SCORECARD`;
+  scData=computeStats(rounds, s.names, lbl);
+  renderScorecardModal(hasMulti);
+}
+
+function renderScorecardModal(showScopeToggle){
+  let d=scData;
+  if(!d)return;
+  activeModal='scorecard';
+  box.classList.add('wide-dialog');
+
+  let top3=d.standings.slice(0,3);
+  let podiumLabels=['🥇 1st Place','🥈 2nd Place','🥉 3rd Place'];
+  let podHtml=top3.map((p,idx)=>`<div class="pod-card p${idx+1}"><div class=pod-rank>${podiumLabels[idx]}</div><div class=pod-name>${esc(p.name)}</div><div class=pod-pts>${p.total}</div><small>${p.talkSec}s talk · ${p.correct}W/${p.wrong}L</small></div>`).join('');
+
+  let awardsHtml=d.awards.length?`<div class=awards-grid>${d.awards.map(aw=>`<div class=award-card><div class=award-title>${aw.icon} ${esc(aw.title)}</div><div class=award-who>${esc(aw.who)}</div><div class=award-stat>${esc(aw.stat)}</div></div>`).join('')}</div>`:'<p><small>Log some speaking time or JAM objections to unlock round superlatives!</small></p>';
+
+  let rm=d.room;
+  let pulseHtml=`<div class=pulse-grid>
+    <div class=pulse-box><b>${rm.totalJams}</b><small>Total JAMs${rm.accuracy!==null?' ('+rm.accuracy+'% hit)':''}</small></div>
+    <div class=pulse-box><b>${rm.totalTurns}</b><small>Floor Handoffs · ${rm.avgTurnSec}s avg</small></div>
+    <div class=pulse-box><b>${rm.topReason?esc(rm.topReason.name):'—'}</b><small>${rm.topReason?'Top Foul ('+rm.topReason.count+'×)':'No fouls logged'}</small></div>
+    <div class=pulse-box><b>${rm.closestGapMs!==null?rm.closestGapMs+'ms':(rm.majorCount+'/'+rm.minorCount)}</b><small>${rm.closestGapMs!==null?'Photo Finish Gap':'Major / Minor Split'}</small></div>
+  </div>`;
+
+  let tableRows=d.standings.map((p,idx)=>`<tr><td><b>#${idx+1} ${esc(p.name)}</b></td><td>${p.talkSec}s</td><td>${p.correct}/${p.wrong}</td><td>${p.accuracy!==null?p.accuracy+'%':'—'}</td><td>${p.longestSec}s</td><td><b class=green>${p.total}</b></td></tr>`).join('');
+
+  let scopeHtml=showScopeToggle?`<div class="row seg sc-tabs"><button class="${scScope==='round'?'on':''}" onclick="openScorecard('round')">This Round</button><button class="${scScope==='game'?'on':''}" onclick="openScorecard('game')">Overall (${s.history.length+1} Rounds)</button></div>`:'';
+
+  modal('🏆 Shareable Scorecard',`
+    ${scopeHtml}
+    <div>
+      <small class="green caps">${esc(d.label)} · ${esc(d.format)}</small>
+      <h2 style="margin-top:4px">${esc(d.topic)}</h2>
+      ${modBannerHtml(d.modifier,true)}
+    </div>
+    <div class=podium>${podHtml}</div>
+    ${pulseHtml}
+    <label style="margin-top:10px">Round Superlatives</label>
+    ${awardsHtml}
+    <label style="margin-top:12px">Full Breakdown</label>
+    <div style="overflow-x:auto">
+      <table class=sc-table>
+        <thead><tr><th>Player</th><th>Talk</th><th>W/L</th><th>Acc</th><th>Streak</th><th>Total</th></tr></thead>
+        <tbody>${tableRows}</tbody>
+      </table>
+    </div>
+    <div class="row actions wrap">
+      <button class=primary onclick="downloadScorecardPNG(this)">${icon('download')}Download PNG</button>
+      <button onclick="shareScorecardPNG(this)">${icon('share')}Share Image</button>
+      <button onclick="copyScorecardText(this)">${icon('copy')}WhatsApp Text</button>
+    </div>
+    <div class=sc-preview-wrap><canvas id=scCanvas></canvas></div>
+  `);
+  setTimeout(()=>drawScorecardCanvas($('scCanvas'),d),30);
+}
+
+function getThemePalette(){
+  let cls=document.body.className;
+  if(cls==='arcade')return {bg:'#070716',card:'#121233',card2:'#191942',border:'#555794',accent:'#54ffde',accentDark:'#071918',accentSoft:'#143547',text:'#f2f7ff',dim:'#9da4d4',red:'#ff7ab6',font:'monospace'};
+  if(cls==='cartoonish')return {bg:'#201832',card:'#35294c',card2:'#291f3d',border:'#8d79ba',accent:'#ffda54',accentDark:'#1a1228',accentSoft:'#55385e',text:'#fff9e8',dim:'#cbbde8',red:'#ff8e8e',font:'DM, sans-serif'};
+  if(cls==='anime')return {bg:'#19152b',card:'#261b3a',card2:'#1e1530',border:'#754f7d',accent:'#ffa1cf',accentDark:'#1e1026',accentSoft:'#442442',text:'#fff4fa',dim:'#ccb6d6',red:'#ff8da1',font:'DM, sans-serif'};
+  return {bg:'#0c0e10',card:'#17191c',card2:'#111316',border:'#303336',accent:'#c0fa62',accentDark:'#10150c',accentSoft:'#25311c',text:'#f5f6f6',dim:'#a7acb2',red:'#ffa88b',font:'DM, sans-serif'};
+}
+
+function rrect(c,x,y,w,h,r){
+  c.beginPath();
+  c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);
+  c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath();
+}
+
+function fitText(c,txt,maxW){
+  txt=String(txt??'');
+  if(c.measureText(txt).width<=maxW)return txt;
+  while(txt.length>1&&c.measureText(txt+'…').width>maxW)txt=txt.slice(0,-1);
+  return txt+'…';
+}
+
+function wrapLines(c,txt,maxW,maxLines=2){
+  let words=String(txt||'').split(/\s+/), lines=[], cur='';
+  for(let w of words){
+    let test=cur?(cur+' '+w):w;
+    if(c.measureText(test).width<=maxW)cur=test;
+    else{if(cur)lines.push(cur);cur=w;if(lines.length>=maxLines-1)break}
+  }
+  if(cur)lines.push(cur);
+  if(lines.length>maxLines)lines=lines.slice(0,maxLines);
+  lines[lines.length-1]=fitText(c,lines[lines.length-1],maxW);
+  return lines;
+}
+
+function drawScorecardCanvas(canvas, d){
+  if(!canvas||!d)return;
+  const pal=getThemePalette();
+  const W=1080, padX=56, innerW=W-padX*2;
+  const hasMod=!!(d.modifier&&d.modifier.trim());
+  const awardRows=Math.ceil(d.awards.length/2);
+  const standCount=Math.min(d.standings.length,12);
+  const H=300+(hasMod?56:0)+185+125+(awardRows?48+awardRows*114:0)+78+standCount*50+90;
+
+  canvas.width=W; canvas.height=H;
+  const c=canvas.getContext('2d');
+
+  // Background
+  c.fillStyle=pal.bg;
+  c.fillRect(0,0,W,H);
+
+  // Subtle top glow
+  let grad=c.createRadialGradient(W*0.85,60,20,W*0.85,60,460);
+  grad.addColorStop(0,pal.accent+'28');
+  grad.addColorStop(1,'transparent');
+  c.fillStyle=grad;
+  c.fillRect(0,0,W,460);
+
+  let y=54;
+  // Brand pill + header
+  c.fillStyle=pal.accent;
+  rrect(c,padX,y,40,40,10);c.fill();
+  c.strokeStyle=pal.accentDark;c.lineWidth=3.5;c.lineCap='round';
+  [[10,16,10,24],[16,11,16,29],[20,7,20,33],[24,12,24,28],[30,16,30,24]].forEach(([x1,y1,x2,y2])=>{
+    c.beginPath();c.moveTo(padX+x1,y+y1);c.lineTo(padX+x2,y+y2);c.stroke();
+  });
+
+  c.fillStyle=pal.text;c.font=`700 28px ${pal.font}`;c.textAlign='left';c.textBaseline='middle';
+  c.fillText('JAM Master',padX+54,y+21);
+
+  c.fillStyle=pal.accent;c.font=`700 18px ${pal.font}`;c.textAlign='right';
+  c.fillText((d.label||'SCORECARD').toUpperCase(),W-padX,y+21);
+
+  y+=64;
+  c.fillStyle=pal.dim;c.font=`700 17px ${pal.font}`;c.textAlign='left';
+  c.fillText((d.format||'').toUpperCase(),padX,y);
+
+  y+=34;
+  c.fillStyle=pal.text;c.font=`700 40px ${pal.font}`;
+  let titleLines=wrapLines(c,d.topic||'Just a Minute',innerW,2);
+  titleLines.forEach((ln,k)=>{c.fillText(ln,padX,y+k*46)});
+  y+=titleLines.length*46+12;
+
+  if(hasMod){
+    c.fillStyle='#231b35';c.strokeStyle='#7d5cff';c.lineWidth=2;
+    rrect(c,padX,y,innerW,44,12);c.fill();c.stroke();
+    c.fillStyle='#e4dcff';c.font=`700 20px ${pal.font}`;c.textAlign='left';
+    c.fillText(fitText(c,'⚡ MODIFIER: '+d.modifier,innerW-32),padX+16,y+23);
+    y+=58;
+  }
+
+  // Podium Top 3
+  y+=10;
+  let top3=d.standings.slice(0,3);
+  let cols=top3.length||1, gap=16, cw=(innerW-gap*(cols-1))/cols;
+  let ranks=['🥇 1ST PLACE','🥈 2ND PLACE','🥉 3RD PLACE'];
+  let borders=[pal.accent,'#7c8a99','#a87654'];
+  top3.forEach((p,idx)=>{
+    let x=padX+idx*(cw+gap);
+    c.fillStyle=idx===0?pal.accentSoft:pal.card;
+    c.strokeStyle=borders[idx];c.lineWidth=idx===0?3:1.5;
+    rrect(c,x,y,cw,162,18);c.fill();c.stroke();
+    c.textAlign='center';
+    c.fillStyle=idx===0?pal.accent:pal.dim;c.font=`700 15px ${pal.font}`;
+    c.fillText(ranks[idx],x+cw/2,y+28);
+    c.fillStyle=pal.text;c.font=`700 26px ${pal.font}`;
+    c.fillText(fitText(c,p.name,cw-24),x+cw/2,y+64);
+    c.fillStyle=idx===0?pal.accent:pal.text;c.font=`700 44px ${pal.font}`;
+    c.fillText(String(p.total)+' pts',x+cw/2,y+108);
+    c.fillStyle=pal.dim;c.font=`400 16px ${pal.font}`;
+    c.fillText(`${p.talkSec}s talk · ${p.correct}W/${p.wrong}L`,x+cw/2,y+142);
+  });
+  y+=182;
+
+  // Room Pulse 4-stat bar
+  let rm=d.room;
+  let pulses=[
+    {v:String(rm.totalJams),l:rm.accuracy!==null?`TOTAL JAMS (${rm.accuracy}% HIT)`:'TOTAL JAMS'},
+    {v:`${rm.totalTurns} · ${rm.avgTurnSec}s`,l:'TURNS & AVG STINT'},
+    {v:rm.topReason?rm.topReason.name:'None',l:rm.topReason?`TOP FOUL (${rm.topReason.count}×)`:'TOP FOUL'},
+    {v:rm.closestGapMs!==null?rm.closestGapMs+'ms':`${rm.majorCount}M / ${rm.minorCount}m`,l:rm.closestGapMs!==null?'PHOTO FINISH GAP':'MAJOR / MINOR'}
+  ];
+  let pw=(innerW-36)/4;
+  pulses.forEach((b,idx)=>{
+    let x=padX+idx*(pw+12);
+    c.fillStyle=pal.card;c.strokeStyle=pal.border;c.lineWidth=1.5;
+    rrect(c,x,y,pw,96,14);c.fill();c.stroke();
+    c.textAlign='center';
+    c.fillStyle=pal.text;c.font=`700 24px ${pal.font}`;
+    c.fillText(fitText(c,b.v,pw-18),x+pw/2,y+38);
+    c.fillStyle=pal.dim;c.font=`700 12px ${pal.font}`;
+    c.fillText(fitText(c,b.l,pw-14),x+pw/2,y+70);
+  });
+  y+=118;
+
+  // Superlatives Grid
+  if(d.awards.length){
+    c.fillStyle=pal.dim;c.font=`700 16px ${pal.font}`;c.textAlign='left';
+    c.fillText('ROUND SUPERLATIVES',padX,y+10);
+    y+=30;
+    let awW=(innerW-16)/2;
+    d.awards.forEach((aw,idx)=>{
+      let col=idx%2, row=Math.floor(idx/2);
+      let x=padX+col*(awW+16), ay=y+row*112;
+      c.fillStyle=pal.card;c.strokeStyle=pal.border;c.lineWidth=1.5;
+      rrect(c,x,ay,awW,98,16);c.fill();c.stroke();
+      c.textAlign='left';
+      c.fillStyle=pal.accent;c.font=`700 16px ${pal.font}`;
+      c.fillText(fitText(c,`${aw.icon} ${aw.title.toUpperCase()}`,awW-32),x+18,ay+26);
+      c.fillStyle=pal.text;c.font=`700 24px ${pal.font}`;
+      c.fillText(fitText(c,aw.who,awW-32),x+18,ay+54);
+      c.fillStyle=pal.dim;c.font=`400 15px ${pal.font}`;
+      c.fillText(fitText(c,aw.stat,awW-32),x+18,ay+79);
+    });
+    y+=awardRows*112+16;
+  }
+
+  // Standings Table
+  c.fillStyle=pal.card;c.strokeStyle=pal.border;c.lineWidth=1.5;
+  let tblH=56+standCount*50+12;
+  rrect(c,padX,y,innerW,tblH,18);c.fill();c.stroke();
+
+  let colsX=[padX+22, padX+460, padX+585, padX+700, padX+825, W-padX-22];
+  c.fillStyle=pal.dim;c.font=`700 14px ${pal.font}`;
+  c.textAlign='left';c.fillText('PLAYER',colsX[0],y+30);
+  c.textAlign='right';
+  ['TALK','W / L','ACC','STREAK','TOTAL'].forEach((h,k)=>c.fillText(h,colsX[k+1],y+30));
+
+  d.standings.slice(0,standCount).forEach((p,idx)=>{
+    let ry=y+68+idx*50;
+    c.strokeStyle=pal.border;c.lineWidth=1;
+    c.beginPath();c.moveTo(padX+18,ry-24);c.lineTo(W-padX-18,ry-24);c.stroke();
+    c.textAlign='left';
+    c.fillStyle=idx===0?pal.accent:pal.text;c.font=`700 20px ${pal.font}`;
+    c.fillText(fitText(c,`#${idx+1}  ${p.name}`,400),colsX[0],ry);
+    c.textAlign='right';
+    c.fillStyle=pal.dim;c.font=`400 18px ${pal.font}`;
+    c.fillText(p.talkSec+'s',colsX[1],ry);
+    c.fillText(`${p.correct}/${p.wrong}`,colsX[2],ry);
+    c.fillText(p.accuracy!==null?p.accuracy+'%':'—',colsX[3],ry);
+    c.fillText(p.longestSec+'s',colsX[4],ry);
+    c.fillStyle=idx===0?pal.accent:pal.text;c.font=`700 22px ${pal.font}`;
+    c.fillText(String(p.total),colsX[5],ry);
+  });
+
+  // Footer
+  c.fillStyle=pal.dim;c.font=`400 15px ${pal.font}`;c.textAlign='center';
+  c.fillText('Generated with JAM Master · Competitive Just a Minute',W/2,H-30);
+}
+
+function downloadScorecardPNG(btn){
+  let canvas=$('scCanvas');
+  if(!canvas||!scData)return;
+  let link=document.createElement('a');
+  link.download=`JAM-Scorecard-${scScope==='game'?'Overall':'R'+pad(s?.history?.length+1||remote.state?.roundNum||1)}.png`;
+  link.href=canvas.toDataURL('image/png');
+  link.click();
+  if(btn){let old=btn.innerHTML;btn.textContent='Downloaded ✓';setTimeout(()=>btn.innerHTML=old,1500)}
+}
+
+async function shareScorecardPNG(btn){
+  let canvas=$('scCanvas');
+  if(!canvas||!scData)return;
+  try{
+    let blob=await new Promise(res=>canvas.toBlob(res,'image/png'));
+    let file=new File([blob],'JAM-Scorecard.png',{type:'image/png'});
+    if(navigator.canShare&&navigator.canShare({files:[file]})){
+      await navigator.share({files:[file],title:'JAM Master Scorecard',text:buildScorecardText(scData)});
+      return;
+    }
+    if(navigator.clipboard&&window.ClipboardItem){
+      await navigator.clipboard.write([new ClipboardItem({'image/png':blob})]);
+      if(btn){let old=btn.innerHTML;btn.textContent='Image Copied ✓';setTimeout(()=>btn.innerHTML=old,1600)}
+      return;
+    }
+  }catch(e){
+    if(e?.name==='AbortError')return;
+  }
+  downloadScorecardPNG(btn);
+}
+
+function buildScorecardText(d){
+  let lines=[`🎙️ *JAM MASTER — ${d.label}*`];
+  lines.push(`📌 Topic: ${d.topic}`);
+  if(d.modifier)lines.push(`⚡ Modifier: ${d.modifier}`);
+  lines.push('');
+  let medals=['🥇','🥈','🥉'];
+  d.standings.forEach((p,i)=>{
+    let prefix=medals[i]||`${i+1}.`;
+    lines.push(`${prefix} *${p.name}* — *${p.total} pts* (${p.talkSec}s talk · ${p.correct}W/${p.wrong}L${p.accuracy!==null?' · '+p.accuracy+'%':''})`);
+  });
+  if(d.awards.length){
+    lines.push('','🏆 *Awards*');
+    d.awards.forEach(aw=>lines.push(`${aw.icon} ${aw.title}: *${aw.who}* (${aw.stat})`));
+  }
+  let rm=d.room;
+  let pulse=`📊 ${rm.totalJams} JAMs`;
+  if(rm.accuracy!==null)pulse+=` (${rm.accuracy}% accurate)`;
+  if(rm.topReason)pulse+=` · Top foul: ${rm.topReason.name} (${rm.topReason.count}×)`;
+  if(rm.closestGapMs!==null)pulse+=` · Photo finish: ${rm.closestGapMs}ms`;
+  lines.push('',pulse);
+  return lines.join('\n');
+}
+
+function copyScorecardText(btn){
+  if(!scData)return;
+  copyText(buildScorecardText(scData),btn);
+}
+
+// =========================================================================
 // ROLE PICKER LANDING SCREEN
 // =========================================================================
 function detachDiscovery(){
@@ -381,7 +1306,6 @@ function attachDiscovery(){
       .sort((a,b)=>(b.ts-a.ts));
     renderActiveRoomsStrip();
   },()=>{
-    // If DB rules restrict listing /rooms root, fail silently — manual room code still works!
     activeRoomsList=[];
     renderActiveRoomsStrip();
   });
@@ -411,14 +1335,14 @@ function showLanding(){
     <div class=center>
       <b class="green caps">COMPETITIVE JUST A MINUTE</b>
       <h1 style="margin-top:8px">Choose how you're joining</h1>
-      <p>Everyone uses the same link — players buzz from their phones while the JAM Master runs the clock and rulings.</p>
+      <p>Everyone uses the same link — players buzz from their phones while the JAM Master runs the clock, twists, and rulings.</p>
     </div>
     <div class=role-grid>
       <section class=role-card>
         <div>
           <div class=role-badge>${icon('zap')}Participant</div>
           <h2>Join as Player</h2>
-          <p>Enter the 4-letter room code to get your live buzzer, synced timer, and scoreboard.</p>
+          <p>Enter the 4-letter room code to get your live buzzer, synced timer, active modifier, and scorecard.</p>
           <label for=landCode>Room Code</label>
           <input id=landCode class=code-input maxlength=6 placeholder="ABCD" autocomplete=off>
           <p id=landErr class=red style="margin-top:8px"></p>
@@ -434,7 +1358,7 @@ function showLanding(){
         <div>
           <div class=role-badge>${icon('shield')}Host / Adjudicator</div>
           <h2>Enter as JAM Master</h2>
-          <p>Control the timer, rule on Single or Multiple buzzers, award bonuses, and export scores to CSV.</p>
+          <p>Spin from ${TOPIC_BANK.length} topics &amp; ${MODIFIER_BANK.length} special modifiers, rule on Single or Multiple buzzers, and share stat-packed scorecards.</p>
           ${resumeBlock}
           <div class=rules style="margin-bottom:0">
             <div><b>+1/s</b><small>Speaking</small></div>
@@ -647,12 +1571,13 @@ function syncRoom(forceMeta=false){
       updatedAt:firebase.database.ServerValue.TIMESTAMP
     };
   }else{
-    let a=r(), lastEv=a.events.length?a.events.at(-1):null;
+    let a=r(), end=finished(), lastEv=a.events.length?a.events.at(-1):null;
     payload={
       phase:'game',
       names:s.names,
       roundNum:s.history.length+1,
       topic:a.topic||'',
+      modifier:a.modifier||'',
       pre:!!a.pre,
       multi:!!a.multi,
       limit:a.limit,
@@ -661,7 +1586,7 @@ function syncRoom(forceMeta=false){
       running:!!running,
       startedAt:running?firebase.database.ServerValue.TIMESTAMP:null,
       who:a.who,
-      finished:finished(),
+      finished:end,
       scores:s.names.map((_,i)=>({
         ms:a.ms[i],
         pts:points(a,i),
@@ -676,6 +1601,7 @@ function syncRoom(forceMeta=false){
         delta:lastEv.delta||0,
         at:lastEv.at||0
       }:null,
+      summary:end?computeStats([a],s.names,`ROUND ${pad(s.history.length+1)} SCORECARD`):null,
       updatedAt:firebase.database.ServerValue.TIMESTAMP
     };
   }
@@ -855,7 +1781,7 @@ function renderLiveBuzzStrip(flash=false){
 }
 
 // =========================================================================
-// ORIGINAL JAM MASTER HOST LOGIC (Enhanced with Live Hooks & Sound Cues)
+// ORIGINAL JAM MASTER HOST LOGIC (Enhanced with Spinner, Modifiers & Scorecard)
 // =========================================================================
 function save(){
   try{localStorage.setItem(key,JSON.stringify(s));if(!live.active&&appMode==='host')$('storage').textContent='Saved locally'}
@@ -873,12 +1799,29 @@ function mode(b){
 }
 
 function settings(){
+  pickerOpen='';
   return `<div class="row between"><div style="flex:1"><label for=duration>Duration (seconds)</label><input type=number required min=1 max=5999 id=duration value="${(s?.round?.limit||60000)/1000}" oninput="mode(pre)"></div><div style="flex:1"><label for=buzz>Buzzer mode</label><select id=buzz><option value=one>Single</option><option value=many ${s?.round?.multi?'selected':''}>Multiple</option></select></div></div><small id=durationHint></small>`
-    +'<label for=topic>Topic <small>· optional</small></label><input id=topic maxlength=180 placeholder="Enter a topic"><div class=label>Round format</div><div class="seg row"><button id=pre onclick="mode(true)">Prelims</button><button id=std onclick="mode(false)">Standard</button></div><p><small id=hint></small></p>';
+    +`<label for=topic>Topic <small>· optional</small></label>
+      <div class=spin-row>
+        <input id=topic maxlength=180 placeholder="Enter a topic or spin">
+        <button type=button class="spin-btn accent" onclick="spinTopic()" title="Random topic">${icon('dice')}Spin</button>
+        <button type=button class=spin-btn onclick="togglePicker('topic')">Topics (${TOPIC_BANK.length})</button>
+      </div>
+      <div id=topicPicker class=picker-panel hidden></div>`
+    +`<label for=modifier>Special JAM Modifier <small>· optional twist</small></label>
+      <div class=spin-row>
+        <input id=modifier maxlength=180 placeholder="None · spin or browse twists" oninput="updateModHint()">
+        <button type=button class="spin-btn purp" onclick="spinModifier()" title="Random modifier">${icon('dice')}Spin</button>
+        <button type=button class=spin-btn onclick="togglePicker('mod')">Twists (${MODIFIER_BANK.length})</button>
+        <button type=button class=ghost aria-label="Clear modifier" onclick="$('modifier').value='';updateModHint()">${icon('x')}</button>
+      </div>
+      <small id=modHint style="display:block;margin-top:6px">Optional twist synced live to every player phone &amp; projector.</small>
+      <div id=modPicker class=picker-panel hidden></div>`
+    +`<div class=label>Round format</div><div class="seg row"><button id=pre onclick="mode(true)">Prelims</button><button id=std onclick="mode(false)">Standard</button></div><p><small id=hint></small></p>`;
 }
 
 function setup(roster=[]){
-  app.innerHTML='<h1>Set up your round</h1><p>Add your players, or open a Live Buzzer room so participants can join from their phones.</p><div class=grid><section><div class="row between"><h2 class=row>'+icon('people')+'Players</h2><small id=count class=pill></small></div><div id=lobbyBox class=lobby-box hidden></div><div id=names></div><button class="wide add" onclick="add().focus()">'+icon('plus')+'Add player</button><p><small>Press Enter for the next player or paste a list of names.</small></p><p id=error role=alert></p></section><section><h2 class=row>'+icon('clock')+'Round settings</h2>'+settings()+'<div class=rules><div><b>+1/s</b><small>Speaking</small></div><div><b>±5</b><small>Major</small></div><div><b>±2</b><small>Minor</small></div></div><button class="wide primary" onclick="createGame()">Continue to timer '+icon('arrow')+'</button><button class="wide" style="margin-top:10px" onclick="openLivePanel()">'+icon('wifi')+(live.active?'Manage Live Room ('+esc(live.code)+')':'Host Live Buzzer Room')+'</button></section></div>';
+  app.innerHTML='<h1>Set up your round</h1><p>Add your players, spin a topic or special modifier, and open a Live Buzzer room.</p><div class=grid><section><div class="row between"><h2 class=row>'+icon('people')+'Players</h2><small id=count class=pill></small></div><div id=lobbyBox class=lobby-box hidden></div><div id=names></div><button class="wide add" onclick="add().focus()">'+icon('plus')+'Add player</button><p><small>Press Enter for the next player or paste a list of names.</small></p><p id=error role=alert></p></section><section><h2 class=row>'+icon('clock')+'Round settings</h2>'+settings()+'<div class=rules><div><b>+1/s</b><small>Speaking</small></div><div><b>±5</b><small>Major</small></div><div><b>±2</b><small>Minor</small></div></div><button class="wide primary" onclick="createGame()">Continue to timer '+icon('arrow')+'</button><button class="wide" style="margin-top:10px" onclick="openLivePanel()">'+icon('wifi')+(live.active?'Manage Live Room ('+esc(live.code)+')':'Host Live Buzzer Room')+'</button></section></div>';
   mode(true);
   for(let i=0;i<Math.max(4,roster.length);i++)add().value=roster[i]||'';
   count();
@@ -939,7 +1882,14 @@ function valid(){return $('duration').reportValidity()}
 function newRound(){
   if(!valid())return;
   if(s.round)s.history.push(s.round);
-  s.round={topic:$('topic').value.trim(),limit:+$("duration").value*1000,multi:$("buzz").value==="many",turns:[],pre,time:0,who:0,ms:s.names.map(()=>0),events:[]};
+  s.round={
+    topic:$('topic').value.trim(),
+    modifier:($('modifier')?.value||'').trim(),
+    limit:+$("duration").value*1000,
+    multi:$("buzz").value==="many",
+    turns:[],pre,time:0,who:0,
+    ms:s.names.map(()=>0),events:[]
+  };
   box.close();
   if(live.active)armNewBuzzEpoch(false);
   save();show();window.scrollTo(0,0);
@@ -953,10 +1903,12 @@ function orderedLog(events){let groups=[];for(let e of events){if(e.batch&&group
 
 function show(){
   let a=r(),end=finished(),online=onlinePlayerIndices();
-  app.innerHTML=`<div class="row between wrap"><div class=title><b class="green caps">ROUND ${pad(s.history.length+1)} · ${a.pre?'PRELIMS':'STANDARD'} · ${a.multi?'MULTIPLE':'SINGLE'} BUZZER</b><h1 style="margin-top:7px">${esc(a.topic)||(end?'Round complete':'Just a Minute')}</h1></div><div class="row tools"><button onclick="exportCSV()">Export CSV</button><button onclick="resetGame()" ${running?'disabled':''}>New game</button></div></div>
+  app.innerHTML=`<div class="row between wrap"><div class=title><b class="green caps">ROUND ${pad(s.history.length+1)} · ${a.pre?'PRELIMS':'STANDARD'} · ${a.multi?'MULTIPLE':'SINGLE'} BUZZER</b><h1 style="margin-top:7px">${esc(a.topic)||(end?'Round complete':'Just a Minute')}</h1>${modBannerHtml(a.modifier)}</div><div class="row tools wrap"><button onclick="editRoundDetails()" ${running?'disabled':''} title="Edit topic or spin a modifier">${icon('edit')}Topic / Twist</button><button class="${end?'primary':''}" onclick="openScorecard('round')" ${running?'disabled':''}>${icon('trophy')}Scorecard</button><button onclick="exportCSV()">Export CSV</button><button onclick="resetGame()" ${running?'disabled':''}>New game</button></div></div>
   <div class="grid game"><section class=clock><div class=face><svg viewBox="0 0 240 240"><circle cx=120 cy=120 r=112 stroke="#34383c" stroke-width=6 /><circle id=ring cx=120 cy=120 r=112 transform="rotate(-90 120 120)" stroke="var(--lime)" stroke-width=6 pathLength=60 stroke-dasharray="60 60"/><circle cx=120 cy=120 r=100 stroke="#686d71" stroke-width=3 stroke-linecap=butt pathLength=60 stroke-dasharray=".12 .88"/></svg><div class="caps green">${end?'TIME UP':running?'LIVE':a.time?'PAUSED':'READY'}</div><div class=digits id=time></div><small>time remaining</small></div>
   <small>${end?'Overall leader(s)':running?'On the floor':'Next speaker'}</small><h2>${end?s.names.map((_,i)=>i).filter(i=>total(i)===Math.max(...s.names.map((_,j)=>total(j)))).map(name).join(' · '):name(a.who)}</h2>
-  <button id=toggle class="wide primary ${running?'danger':''}" onclick="toggle()">${icon(end?'arrow':running?'pause':'play')}${end?'Next round':running?'Pause / JAM':a.time?'Resume':'Start timer'}</button><small id=cue></small><div id=liveBuzzStrip class=buzz-strip hidden></div><div class="row tools wrap timerTools"><button onclick="editTime()" ${running?'disabled':''}>Edit timer</button><button onclick="back()" ${running||!a.turns.length?'disabled':''}>↶ Previous pause</button><button onclick="resetClock()" ${running?'disabled':''}>Reset timer</button></div></section>
+  <button id=toggle class="wide primary ${running?'danger':''}" onclick="toggle()">${icon(end?'arrow':running?'pause':'play')}${end?'Next round':running?'Pause / JAM':a.time?'Resume':'Start timer'}</button>
+  ${end?`<button class="wide" style="margin-top:10px;border-color:var(--lime);color:var(--lime)" onclick="openScorecard('round')">${icon('trophy')}View &amp; Share Scorecard</button>`:''}
+  <small id=cue></small><div id=liveBuzzStrip class=buzz-strip hidden></div><div class="row tools wrap timerTools"><button onclick="editTime()" ${running?'disabled':''}>Edit timer</button><button onclick="back()" ${running||!a.turns.length?'disabled':''}>↶ Previous pause</button><button onclick="resetClock()" ${running?'disabled':''}>Reset timer</button></div></section>
   <section><div class="row between wrap"><h2>Scoreboard</h2><div class="row tools wrap"><button onclick="changeScore(false)" ${running?'disabled':''}>Edit points</button><button class=red onclick="changeScore(true)" ${running?'disabled':''}>− Penalty</button><button class=green onclick="bonus()" ${running?'disabled':''}>+ Bonus</button></div></div><p><small>${end?'Ranked by total across all rounds.':running?'Pause to change the speaker or rule on a JAM.':'Select a player to change the speaker.'}</small></p><div class="board head"><span>Player</span><span>Talk</span><span title="Objections and bonuses">± Pts</span><span>Total</span></div><div id=players></div><p><small>Talk and ± points are for this round. Total includes all rounds.</small></p>
   <div class="row actions"><button onclick="judge()" ${running||!a.time?'disabled':''}>Log JAM</button><button onclick="undo()" ${running||!a.events.length||a.events.at(-1)?.locked?'disabled':''}>${a.events.at(-1)?.batch?'Undo batch':'Undo last'}</button></div></section></div>
   <section class=log><div class="row between wrap"><h2>Round log</h2><small>Space to start or pause</small></div>${orderedLog(a.events).map(e=>`<div class="row entry"><small>${(e.at/1000).toFixed(2)}s</small><span><b>${name(e.i)}</b> · ${e.order?"#"+e.order+" ":""}${esc(e.reason)}${e.note?' — '+esc(e.note):''}${e.kind==='JAM'?' against '+name(e.old):''}</span><b class="${e.delta<0?'red':'green'}">${sign(e.delta)||'—'}</b></div>`).join('')||'<p>No rulings yet.</p>'}</section>`;
@@ -1009,7 +1961,8 @@ function toggle(){
   if(appMode!=='host'||box.open)return;
   if(finished()){
     activeModal='nextround';
-    modal('Next round','<p>Scores carry over. Choose the next speaker on the timer screen.</p>'+settings()+'<button class="wide primary actions" onclick="newRound()">Continue</button>');
+    box.classList.add('wide-dialog');
+    modal('Next round','<p>Scores carry over. Spin a fresh topic or modifier, then choose the next speaker.</p>'+settings()+'<button class="wide primary actions" onclick="newRound()">Continue</button>');
     mode(r().pre);return;
   }
   if(running){
@@ -1046,6 +1999,7 @@ window.addEventListener('pagehide',()=>{if(appMode==='host'&&running){tick();run
 box.addEventListener('close',()=>{
   let prev=activeModal;
   activeModal='';
+  box.classList.remove('wide-dialog');
   if(appMode==='host'&&live.active&&!running&&(prev==='single'||prev==='multi')&&live.buzzerOpen){
     live.buzzerOpen=false;
     syncRoom();
@@ -1053,11 +2007,25 @@ box.addEventListener('close',()=>{
   }
 });
 
-function modal(title,body){box.innerHTML='<div class="row between"><h2>'+title+'</h2><button aria-label="Close" class=ghost onclick="box.close()">'+icon('x')+'</button></div>'+body;box.showModal()}
+function modal(title,body){box.innerHTML='<div class="row between"><h2>'+title+'</h2><button aria-label="Close" class=ghost onclick="box.close()">'+icon('x')+'</button></div>'+body;if(!box.open)box.showModal();box.scrollTop=0}
 function options(skip=-1){return s.names.map((_,i)=>i===skip?'':'<option value="'+i+'">'+name(i)+'</option>').join('')}
-function record(kind,i,reason,delta,note='',transfer=false){
+
+function liveMetaForPlayer(i){
+  if(!live.active||!live.buzzes.length)return {};
+  let idx=live.buzzes.findIndex(b=>b.i===i);
+  if(idx<0)return {};
+  let t0=live.buzzes[0].at||0, b=live.buzzes[idx];
+  return {
+    fromLive:true,
+    buzzRank:idx+1,
+    buzzGapMs:(idx>0&&b.at&&t0)?Math.max(0,b.at-t0):0,
+    firstName:live.buzzes[0].name||''
+  };
+}
+
+function record(kind,i,reason,delta,note='',transfer=false,extra={}){
   let a=r();
-  a.events.push({kind,i,reason,delta,note,at:a.time,old:a.who});
+  a.events.push(Object.assign({kind,i,reason,delta,note,at:a.time,old:a.who},extra));
   if(transfer)a.who=i;
   live.buzzerOpen=false;
   box.close();save();show();
@@ -1089,7 +2057,11 @@ function judge(){
 }
 function value(){return major.includes($('why').value)?5:2}
 function update(){let empty=$('why').value===minor.at(-1),ok=$('obj').value&&$('why').value;$('no').disabled=!ok;$('yes').disabled=!ok||empty;$('no').textContent=empty?'Apply −2':'Wrong'+(ok?' −'+value():'');$('yes').textContent='Correct'+(ok&&!empty?' +'+value():'')}
-function rule(win){ruleChime(win);record('JAM',+$('obj').value,$('why').value,value()*(win?1:-1),$('note').value.trim(),win)}
+function rule(win){
+  let idx=+$('obj').value;
+  ruleChime(win);
+  record('JAM',idx,$('why').value,value()*(win?1:-1),$('note').value.trim(),win,liveMetaForPlayer(idx));
+}
 
 function bonus(){
   activeModal='bonus';
@@ -1100,15 +2072,15 @@ function bonus(){
 
 function resetGame(){
   activeModal='reset';
-  modal('Start a new game?','<p>All scores and rounds will be cleared. Export first if needed.</p><div class="row actions"><button onclick="exportCSV()">Export CSV</button><button class=danger id=clear>Clear players</button></div><button class="wide primary actions" onclick="keep()">Keep players · clear scores</button>');
+  modal('Start a new game?','<p>All scores and rounds will be cleared. Export CSV or save the Scorecard first if needed.</p><div class="row actions"><button onclick="openScorecard(\'game\')">Scorecard</button><button onclick="exportCSV()">Export CSV</button><button class=danger id=clear>Clear players</button></div><button class="wide primary actions" onclick="keep()">Keep players · clear scores</button>');
   $('clear').onclick=()=>{s=null;live.buzzerOpen=false;save();box.close();setup()};
 }
 
 function exportCSV(){
-  let data=[['Player','Total'],...s.names.map((n,i)=>[n,total(i)]),[],['Round','Topic','Player','Speech seconds','Speech points','Adjustments','Round score']];
+  let data=[['Player','Total'],...s.names.map((n,i)=>[n,total(i)]),[],['Round','Topic','Modifier','Player','Speech seconds','Speech points','Adjustments','Round score']];
   let logs=[[],['Round','Elapsed seconds','Player','Action','Reason','Previous speaker','Points','Note','Buzz order']];
   [...s.history,r()].forEach((a,j)=>{
-    s.names.forEach((n,i)=>data.push([j+1,a.topic,n,(a.ms[i]/1000).toFixed(3),secs(a.ms[i]),points(a,i),score(a,i)]));
+    s.names.forEach((n,i)=>data.push([j+1,a.topic,a.modifier||'',n,(a.ms[i]/1000).toFixed(3),secs(a.ms[i]),points(a,i),score(a,i)]));
     a.events.forEach(e=>logs.push([j+1,(e.at/1000).toFixed(3),s.names[e.i],e.kind,e.reason,s.names[e.old],e.delta,e.note,e.order||""]));
   });
   let link=document.createElement('a');
@@ -1209,7 +2181,7 @@ function nextPreview(){$('nextName').textContent='Next up · '+s.names[nextIndex
 function commitQueue(){
   let a=r(),batch=Date.now(),next=nextIndex();
   ruleChime(queue.some(q=>q.verdict===1));
-  queue.forEach((q,j)=>a.events.push({kind:'JAM',i:q.i,reason:q.reason,delta:q.verdict*weight(q),note:q.note,at:a.time,old:a.who,batch,order:j+1}));
+  queue.forEach((q,j)=>a.events.push(Object.assign({kind:'JAM',i:q.i,reason:q.reason,delta:q.verdict*weight(q),note:q.note,at:a.time,old:a.who,batch,order:j+1},liveMetaForPlayer(q.i))));
   a.events.push({kind:'Switch',i:next,reason:'Next speaker',delta:0,note:'',at:a.time,old:a.who,batch});
   a.who=next;done();
 }
@@ -1465,6 +2437,10 @@ function firePlayerBuzz(){
   });
 }
 
+function openRemoteScorecard(){
+  if(remote.state?.summary)openScorecard('round',remote.state.summary);
+}
+
 function renderRemoteView(){
   if(appMode==='host'||appMode==='landing')return;
   updateHeaderControls();
@@ -1491,7 +2467,8 @@ function renderRemoteView(){
     let t0=remote.buzzes[0]?.at||0;
     let buzzHero=remote.buzzes.length?`<div class="stage-buzz-hero buzz-flash"><b class="caps green">⚡ BUZZED FIRST</b><h2>#1 ${esc(remote.buzzes[0].name)}</h2>${remote.buzzes.length>1?`<div class=buzz-chips style="justify-content:center;margin-top:10px">${remote.buzzes.slice(1).map((b,k)=>`<span class=buzz-chip>#${k+2} ${esc(b.name)} <small>+${Math.max(0,b.at-t0)}ms</small></span>`).join('')}</div>`:''}</div>`:'';
     let lastEvHtml=st.lastEvent?`<div class=toast-bar><b>Latest:</b> ${esc(st.lastEvent.whoName)} · ${esc(st.lastEvent.reason)}${st.lastEvent.note?' — '+esc(st.lastEvent.note):''} <b class="${st.lastEvent.delta<0?'red':'green'}" style="margin-left:6px">${sign(st.lastEvent.delta)||''}</b></div>`:'';
-    app.innerHTML=`<div class="row between wrap"><div class=title><b class="green caps">ROUND ${pad(st.roundNum||1)} · ${st.pre?'PRELIMS':'STANDARD'} · ${st.multi?'MULTIPLE':'SINGLE'} BUZZER</b><h1 style="margin-top:6px">${esc(st.topic)||(st.finished?'Round complete':'Just a Minute')}</h1></div><div class="pill">JOIN CODE · <b class=green>${esc(remote.code)}</b></div></div>
+    let stageAwardsHtml=(st.finished&&st.summary?.awards?.length)?`<div style="margin-top:14px"><small class="green caps">ROUND SUPERLATIVES</small><div class=awards-grid>${st.summary.awards.slice(0,4).map(aw=>`<div class=award-card><div class=award-title>${aw.icon} ${esc(aw.title)}</div><div class=award-who>${esc(aw.who)}</div><div class=award-stat>${esc(aw.stat)}</div></div>`).join('')}</div><button class="wide primary" onclick="openRemoteScorecard()">${icon('trophy')}Open Full Shareable Scorecard</button></div>`:'';
+    app.innerHTML=`<div class="row between wrap"><div class=title><b class="green caps">ROUND ${pad(st.roundNum||1)} · ${st.pre?'PRELIMS':'STANDARD'} · ${st.multi?'MULTIPLE':'SINGLE'} BUZZER</b><h1 style="margin-top:6px">${esc(st.topic)||(st.finished?'Round complete':'Just a Minute')}</h1>${modBannerHtml(st.modifier)}</div><div class="pill">JOIN CODE · <b class=green>${esc(remote.code)}</b></div></div>
     <div class=stage-grid>
       <section class=clock>
         <div class="face stage-face"><svg viewBox="0 0 240 240"><circle cx=120 cy=120 r=112 stroke="#34383c" stroke-width=6 /><circle id=rRing cx=120 cy=120 r=112 transform="rotate(-90 120 120)" stroke="var(--lime)" stroke-width=6 pathLength=60 stroke-dasharray="60 60"/><circle cx=120 cy=120 r=100 stroke="#686d71" stroke-width=3 stroke-linecap=butt pathLength=60 stroke-dasharray=".12 .88"/></svg><div class="caps green" id=rStatus>${st.finished?'TIME UP':st.running?'LIVE':st.time?'PAUSED':'READY'}</div><div class=digits id=rTime></div><small>time remaining</small></div>
@@ -1505,6 +2482,7 @@ function renderRemoteView(){
         <div class="board head" style="margin-top:12px"><span>Player</span><span>Talk</span><span>± Pts</span><span>Total</span></div>
         <div id=rBoard>${renderRemoteBoardRows(st)}</div>
         ${lastEvHtml}
+        ${stageAwardsHtml}
       </section>
     </div>`;
     paintRemoteClock();
@@ -1556,6 +2534,7 @@ function renderRemoteView(){
 
   let buzzFeedHtml=remote.buzzes.length?`<div class="buzz-strip hot"><small class=green style="font-weight:700">⚡ Buzz Order</small><div class=buzz-chips>${remote.buzzes.map((b,idx)=>`<span class="buzz-chip ${idx===0?'first':''}">#${idx+1} ${esc(b.name)}${idx>0&&b.at&&t0?` <small>+${Math.max(0,b.at-t0)}ms</small>`:''}</span>`).join('')}</div></div>`:'';
   let lastEvHtml=st.lastEvent?`<div class=toast-bar><b>Last ruling:</b> ${esc(st.lastEvent.whoName)} · ${esc(st.lastEvent.reason)}${st.lastEvent.note?' — '+esc(st.lastEvent.note):''} <b class="${st.lastEvent.delta<0?'red':'green'}" style="margin-left:4px">${sign(st.lastEvent.delta)||''}</b></div>`:'';
+  let scorecardBtnHtml=(st.finished&&st.summary)?`<button class="wide primary" style="margin-top:14px" onclick="openRemoteScorecard()">${icon('trophy')}View &amp; Share Round Scorecard</button>`:'';
 
   app.innerHTML=`<div class=p-wrap>
     <section class=p-timer-card>
@@ -1563,6 +2542,7 @@ function renderRemoteView(){
         <div><b class="green caps">R${pad(st.roundNum||1)} · ${st.pre?'PRELIMS':'STD'} · ${st.multi?'MULTI':'SINGLE'}</b>${st.topic?`<div style="font-weight:700;margin-top:2px">${esc(st.topic)}</div>`:''}</div>
         <button class=ghost style="padding:5px 9px;font-size:12px" onclick="switchSeat()">${remote.spectator?'Spectator':'● '+esc(names[remote.myIdx])} ▾</button>
       </div>
+      ${modBannerHtml(st.modifier)}
       <div class="row between" style="margin-top:12px;align-items:flex-end">
         <div class=p-digits id=rTime></div>
         <div style="text-align:right">
@@ -1572,7 +2552,8 @@ function renderRemoteView(){
       </div>
       <div class=p-bar><div class=p-bar-fill id=rBar></div></div>
       <div id=rBanWrap></div>
-      ${remote.spectator?'':`<button id=jamBuzzBtn class="buzzer-btn ${btnClass}" ${armed?'':'disabled'} onpointerdown="if(!this.disabled){event.preventDefault();firePlayerBuzz()}"><b>${btnMain}</b><small>${btnSub}</small></button>`}
+      ${remote.spectator||st.finished?'':`<button id=jamBuzzBtn class="buzzer-btn ${btnClass}" ${armed?'':'disabled'} onpointerdown="if(!this.disabled){event.preventDefault();firePlayerBuzz()}"><b>${btnMain}</b><small>${btnSub}</small></button>`}
+      ${scorecardBtnHtml}
       ${buzzFeedHtml}
       ${lastEvHtml}
     </section>
