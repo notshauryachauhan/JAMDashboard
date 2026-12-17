@@ -26,7 +26,7 @@ button,input,select{font:inherit;border:1px solid #373a3e;border-radius:10px;col
 .anime h1:before{content:"✦ ";color:#ffa1cf}.anime .primary{background:linear-gradient(115deg,#ffacd8,#c6bcff);clip-path:polygon(5% 0,100% 0,95% 100%,0 100%);border-radius:0}.anime .selected{background:#452542;border-color:#fa9acf}
 @media(max-width:650px){header{padding:0 3%;gap:3px}#storage{display:none}#theme{padding:6px;font-size:13px}.tools button{font-size:12px;padding:8px}.brand{font-size:16px}.brand svg{width:30px;height:30px}h1{font-size:30px}label{font-size:13px}.timerTools{margin-top:9px}.cartoonish section{box-shadow:3px 3px #08060e}}
 
-/* === Live Buzzer & Multiplayer Additions === */
+/* === Live Buzzer, Role Picker & Multiplayer Additions === */
 .dot{width:8px;height:8px;border-radius:50%;background:var(--lime);display:inline-block;flex-shrink:0}
 .dot.off{background:#525860}
 .dot.warn{background:#ffa88b}
@@ -36,8 +36,18 @@ button,input,select{font:inherit;border:1px solid #373a3e;border-radius:10px;col
 .live-btn.on{background:#293321;color:var(--lime);border-color:#53673b}
 .brand-btn{background:none;border:none;padding:0;gap:12px;font-size:21px;letter-spacing:-1px;color:inherit}
 .brand-btn:hover{filter:none;border:none}
+.role-hero{max-width:860px;margin:clamp(12px,4vh,42px) auto 0}
+.role-grid{display:grid;grid-template-columns:1.1fr 1fr;gap:22px;margin-top:26px;align-items:stretch}
+.role-card{display:flex;flex-direction:column;justify-content:space-between;gap:16px}
+.role-badge{display:inline-flex;align-items:center;gap:7px;font-size:12px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:var(--lime);margin-bottom:8px}
+.active-rooms{margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
+.room-chip{width:100%;justify-content:space-between;padding:11px 13px;margin-top:8px;background:#101215;border:1px solid #3c4b30;font-weight:600;text-align:left}
+.room-chip:hover{border-color:var(--lime);background:#182014}
+.resume-box{padding:12px 14px;border-radius:12px;background:#101215;border:1px solid var(--line);margin-top:4px;font-size:13px}
 .buzz-strip{margin-top:14px;padding:12px;border-radius:14px;background:#101215;border:1px solid var(--line);text-align:left}
 .buzz-strip.hot{border-color:var(--lime);background:#182014}
+@keyframes flashRing{0%{box-shadow:0 0 0 0 rgba(192,250,98,.75)}100%{box-shadow:0 0 0 18px rgba(192,250,98,0)}}
+.buzz-flash{animation:flashRing .55s ease-out}
 .buzz-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .buzz-chip{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:10px;background:#222529;border:1px solid var(--line);font-size:13px;font-weight:700}
 .buzz-chip.first{background:#293321;color:var(--lime);border-color:#53673b}
@@ -78,20 +88,20 @@ button,input,select{font:inherit;border:1px solid #373a3e;border-radius:10px;col
 .arcade .buzzer-btn.armed{box-shadow:5px 5px #c22aa9}
 .cartoonish .buzzer-btn{border-radius:30px;border:3px solid #08060e;box-shadow:5px 6px #08060e}
 .anime .buzzer-btn.armed{background:linear-gradient(120deg,#ffacd8,#c6bcff);color:#1a1026}
-@media(max-width:780px){.stage-grid{grid-template-columns:1fr}.stage-face{max-width:220px}.stage-face .digits{font-size:58px}.buzzer-btn{min-height:170px}.buzzer-btn b{font-size:30px}.p-digits{font-size:44px}}
+@media(max-width:780px){.role-grid,.stage-grid{grid-template-columns:1fr}.stage-face{max-width:220px}.stage-face .digits{font-size:58px}.buzzer-btn{min-height:170px}.buzzer-btn b{font-size:30px}.p-digits{font-size:44px}}
 @media(max-width:650px){.brand-btn{font-size:16px}.brand-btn svg{width:30px;height:30px}.live-btn{padding:6px 8px;font-size:12px}}
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
 <header>
-  <button class="brand brand-btn" id=brandHome onclick="goHome()" title="JAM Master Home">
+  <button class="brand brand-btn" id=brandHome onclick="goHome()" title="Switch Role / Home">
     <svg viewBox="0 0 24 24"><path d="M2 10v4M7 6v12M12 2v20M17 7v10M22 10v4"/></svg>JAM Master
   </button>
   <div class=row>
-    <small class=status id=storage>Offline ready</small>
-    <button class="live-btn" id=liveBtn onclick="openLivePanel()"></button>
-    <button class="ghost" id=joinBtn onclick="openJoinModal()" style="padding:8px 10px">Join</button>
+    <small class=status id=storage>Ready</small>
+    <button class="live-btn" id=liveBtn onclick="openLivePanel()" hidden></button>
+    <button class="ghost" id=joinBtn onclick="openJoinModal()" style="padding:8px 10px" hidden>Join</button>
     <select aria-label="Visual theme" id=theme onchange="skin(this.value);this.blur()"><option>Sleek</option><option>Arcade</option><option>Cartoonish</option><option>Anime</option></select>
     <button class=ghost id=sound aria-label="Toggle sound"></button>
   </div>
@@ -99,13 +109,10 @@ button,input,select{font:inherit;border:1px solid #373a3e;border-radius:10px;col
 <main id=app></main><dialog id=box></dialog>
 <script>
 // =========================================================================
-// FIREBASE CONFIGURATION
-// Paste your Firebase Realtime Database URL below before hosting on GitHub Pages.
-// Example: databaseURL: "https://your-project-default-rtdb.asia-southeast1.firebasedatabase.app"
-// (You can also paste the full firebaseConfig object from Firebase Console.)
+// FIREBASE CONFIGURATION (Pre-configured for JAM Dashboard)
 // =========================================================================
 const FIREBASE_CONFIG = {
-  databaseURL: "https://jamdashboard-3d883-default-rtdb.asia-southeast1.firebasedatabase.app/"
+  databaseURL: "https://jamdashboard-3d883-default-rtdb.asia-southeast1.firebasedatabase.app"
 };
 
 const $=id=>document.getElementById(id), app=$('app'), box=$('box'), key='jam.local.4';
@@ -123,16 +130,22 @@ const icons={
   pause:'M7 4v16M17 4v16',
   wifi:'M5 12.55a11 11 0 0 1 14.08 0M1.42 9a16 16 0 0 1 21.16 0M8.53 16.11a6 6 0 0 1 6.95 0M12 20h.01',
   copy:'M9 9h11v11H9zM5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1',
-  tv:'M2 7h20v12H2zM8 21h8M12 19v2'
+  tv:'M2 7h20v12H2zM8 21h8M12 19v2',
+  zap:'M13 2 3 14h7l-1 8 10-12h-7z',
+  shield:'M12 2 4 5v6c0 5 3.4 9.7 8 11 4.6-1.3 8-6 8-11V5z'
 };
 const icon=k=>'<svg aria-hidden=true viewBox="0 0 24 24"><path d="'+icons[k]+'"/></svg>';
 
-// App mode & URL params
+// App mode & URL routing
+// Bare link => 'landing' (choose Player vs JAM Master)
+// ?host=1   => 'host' (resumes Master seamlessly on refresh)
+// ?room=XYZ => 'player' (or 'stage' with &view=stage)
 const params=new URLSearchParams(location.search);
 const urlRoom=(params.get('room')||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6);
 const urlView=(params.get('view')||'').toLowerCase();
+const urlHost=params.get('host')==='1';
 const urlDb=(params.get('db')||'').trim();
-let appMode=urlRoom?(urlView==='stage'?'stage':'player'):'host';
+let appMode=urlRoom?(urlView==='stage'?'stage':'player'):(urlHost?'host':'landing');
 
 // Local game state (Host)
 let s, pre=true, running=false, startAt, base, ctx, sound=true, lastSave=0, activeModal='';
@@ -140,6 +153,7 @@ try{s=JSON.parse(localStorage.getItem(key))}catch{}
 
 // Firebase & Live Room state
 let fbApp=null, fbDb=null, fbUrlInUse='', fbConnected=false, serverOffset=0;
+let discoveryRef=null, activeRoomsList=[];
 const serverNow=()=>Date.now()+serverOffset;
 const makeUid=k=>{try{let v=localStorage.getItem(k);if(!v){v=Math.random().toString(36).slice(2,10)+Date.now().toString(36);localStorage.setItem(k,v)}return v}catch{return Math.random().toString(36).slice(2,10)}};
 const clientId=makeUid('jam.clientId');
@@ -172,8 +186,27 @@ let remote={
   myIdx:-1,
   spectator:appMode==='stage',
   buzzing:false,
+  banNotified:false,
   refs:{state:null,meta:null,presence:null,buzz:null,myPresence:null}
 };
+
+// Screen Wake Lock (prevents phones from dimming mid-round!)
+let wakeLock=null;
+async function keepAwake(on){
+  if(!('wakeLock' in navigator))return;
+  try{
+    if(on){
+      if(!wakeLock&&document.visibilityState==='visible')wakeLock=await navigator.wakeLock.request('screen');
+    }else if(wakeLock){
+      await wakeLock.release();wakeLock=null;
+    }
+  }catch{}
+}
+document.addEventListener('visibilitychange',()=>{
+  if(document.visibilityState==='visible'&&(appMode==='player'||appMode==='stage'||(appMode==='host'&&s))){
+    keepAwake(true);
+  }
+});
 
 // Audio helpers
 function audio(){try{ctx??=new AudioContext();ctx.resume()}catch{}}
@@ -193,6 +226,11 @@ function buzzChime(order=1){
   if(order===1){beep(880,.12,.22);setTimeout(()=>beep(1175,.24,.22),90)}
   else{beep(740+Math.min(order,5)*80,.14,.16)}
 }
+function ruleChime(win){
+  audio();
+  if(win){beep(587,.11,.15);setTimeout(()=>beep(880,.2,.16),95)}
+  else{beep(260,.22,.16)}
+}
 function volume(){$('sound').innerHTML=icon(sound?'sound':'mute');$('sound').title=sound?'Mute cues':'Enable cues'}
 $('sound').onclick=()=>{sound=!sound;volume();audio();beep(760,.22)};volume();
 
@@ -208,7 +246,7 @@ function cleanDbUrl(u){
 }
 function getDbUrl(){
   let fromParam=cleanDbUrl(urlDb);
-  if(fromParam){try{localStorage.setItem('jam.fb.url',fromParam)}catch{}return fromParam;}
+  if(fromParam){try{localStorage.setItem('jam.fb.url',fromParam)}catch{}return fromParam}
   let fromHardcoded=cleanDbUrl(FIREBASE_CONFIG.databaseURL||'');
   if(fromHardcoded)return fromHardcoded;
   try{return cleanDbUrl(localStorage.getItem('jam.fb.url')||'')}catch{return ''}
@@ -271,7 +309,11 @@ function copyText(txt,btn){
 
 function updateHeaderControls(){
   let lb=$('liveBtn'), jb=$('joinBtn'), st=$('storage');
-  if(appMode==='host'){
+  if(appMode==='landing'){
+    lb.hidden=true;
+    jb.hidden=true;
+    st.textContent=fbConnected?'Live DB connected':'Ready';
+  }else if(appMode==='host'){
     jb.hidden=live.active;
     lb.hidden=false;
     if(live.active){
@@ -282,6 +324,7 @@ function updateHeaderControls(){
     }else{
       lb.className='live-btn';
       lb.innerHTML=icon('wifi')+'Live Buzzer';
+      st.textContent='Offline ready';
     }
   }else{
     jb.hidden=true;
@@ -293,13 +336,159 @@ function updateHeaderControls(){
 }
 
 function goHome(){
-  if(appMode==='host')return;
-  if(confirm('Leave room '+remote.code+' and return to JAM Master?')){
+  if(appMode==='landing')return;
+  if(appMode==='host'){
+    if(running){alert('Pause the timer before switching roles.');return}
+    if(live.active&&!confirm('Return to the role picker? (Your live room '+live.code+' will stay saved locally if you resume as Master.)'))return;
+    detachHostLive();
+    live.active=false;
+    appMode='landing';
+    try{history.replaceState({},'',location.pathname)}catch{}
+    keepAwake(false);
+    showLanding();
+    return;
+  }
+  if(confirm('Leave room '+remote.code+' and return to home?')){
     detachRemote();
-    history.replaceState({},'',location.pathname);
-    appMode='host';
+    appMode='landing';
+    try{history.replaceState({},'',location.pathname)}catch{}
+    keepAwake(false);
+    showLanding();
+  }
+}
+
+// =========================================================================
+// ROLE PICKER LANDING SCREEN
+// =========================================================================
+function detachDiscovery(){
+  if(discoveryRef){discoveryRef.off();discoveryRef=null}
+}
+
+function attachDiscovery(){
+  detachDiscovery();
+  let res=ensureFirebase();
+  if(!res.ok)return;
+  discoveryRef=fbDb.ref('rooms');
+  discoveryRef.on('value',snap=>{
+    let raw=snap.val()||{};
+    let now=serverNow();
+    activeRoomsList=Object.entries(raw).map(([code,rm])=>{
+      let st=rm?.state, m=rm?.meta;
+      let ts=st?.updatedAt||m?.updatedAt||0;
+      let online=rm?.presence?Object.keys(rm.presence).length:0;
+      return {code,st,online,ts};
+    }).filter(x=>x.st&&(!x.ts||(now-x.ts)<3*3600*1000))
+      .sort((a,b)=>(b.ts-a.ts));
+    renderActiveRoomsStrip();
+  },()=>{
+    // If DB rules restrict listing /rooms root, fail silently — manual room code still works!
+    activeRoomsList=[];
+    renderActiveRoomsStrip();
+  });
+}
+
+function renderActiveRoomsStrip(){
+  let el=$('activeRoomsWrap');
+  if(!el)return;
+  if(!activeRoomsList.length){el.hidden=true;return}
+  el.hidden=false;
+  el.innerHTML=`<small class="caps green" style="display:block;margin-bottom:4px">Live rooms right now — tap to join</small>`
+    +activeRoomsList.slice(0,5).map(rm=>{
+      let info=rm.st.phase==='lobby'?'Lobby':`Round ${pad(rm.st.roundNum||1)}${rm.st.topic?' · '+rm.st.topic.slice(0,22):''}`;
+      return `<button class=room-chip onclick="enterRemoteMode('${esc(rm.code)}','player')"><span class=inline-dot><span class="dot live"></span><b>${esc(rm.code)}</b> <small>${esc(info)}</small></span><small>${rm.online} online →</small></button>`;
+    }).join('');
+}
+
+function showLanding(){
+  appMode='landing';
+  detachRemote();
+  updateHeaderControls();
+  let prevLive=loadLiveMeta();
+  let hasSaved=!!(s&&s.names&&s.names.length);
+  let resumeBlock=hasSaved?`<div class=resume-box><b class=green>Saved session on this device</b><div style="margin-top:4px">${s.names.length} players · Round ${pad(s.history.length+1)}${prevLive?.code?' · Room <b>'+esc(prevLive.code)+'</b>':''}</div></div>`:'';
+
+  app.innerHTML=`<div class=role-hero>
+    <div class=center>
+      <b class="green caps">COMPETITIVE JUST A MINUTE</b>
+      <h1 style="margin-top:8px">Choose how you're joining</h1>
+      <p>Everyone uses the same link — players buzz from their phones while the JAM Master runs the clock and rulings.</p>
+    </div>
+    <div class=role-grid>
+      <section class=role-card>
+        <div>
+          <div class=role-badge>${icon('zap')}Participant</div>
+          <h2>Join as Player</h2>
+          <p>Enter the 4-letter room code to get your live buzzer, synced timer, and scoreboard.</p>
+          <label for=landCode>Room Code</label>
+          <input id=landCode class=code-input maxlength=6 placeholder="ABCD" autocomplete=off>
+          <p id=landErr class=red style="margin-top:8px"></p>
+          <div id=activeRoomsWrap class=active-rooms hidden></div>
+        </div>
+        <div>
+          <button class="wide primary" id=landJoinBtn>Join Buzzer Room ${icon('arrow')}</button>
+          <button class="wide ghost" style="margin-top:8px" id=landStageBtn>${icon('tv')}Open Projector / Stage View</button>
+        </div>
+      </section>
+
+      <section class=role-card>
+        <div>
+          <div class=role-badge>${icon('shield')}Host / Adjudicator</div>
+          <h2>Enter as JAM Master</h2>
+          <p>Control the timer, rule on Single or Multiple buzzers, award bonuses, and export scores to CSV.</p>
+          ${resumeBlock}
+          <div class=rules style="margin-bottom:0">
+            <div><b>+1/s</b><small>Speaking</small></div>
+            <div><b>±5</b><small>Major</small></div>
+            <div><b>±2</b><small>Minor</small></div>
+          </div>
+        </div>
+        <div>
+          <button class="wide ${hasSaved?'primary':''}" onclick="enterHostMode(false)">${hasSaved?'Resume JAM Master':'Open JAM Master'} ${icon('arrow')}</button>
+          ${hasSaved?`<button class="wide ghost" style="margin-top:8px" onclick="enterHostMode(true)">Start a brand-new game</button>`:''}
+        </div>
+      </section>
+    </div>
+  </div>`;
+
+  const tryJoin=(view)=>{
+    let code=$('landCode').value.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6);
+    if(code.length<3){$('landErr').textContent='Enter the 4-letter room code from the JAM Master.';$('landCode').focus();return}
+    audio();
+    detachDiscovery();
+    enterRemoteMode(code,view);
+  };
+  $('landJoinBtn').onclick=()=>tryJoin('player');
+  $('landStageBtn').onclick=()=>tryJoin('stage');
+  $('landCode').onkeydown=e=>{if(e.key==='Enter')tryJoin('player')};
+  attachDiscovery();
+  window.scrollTo(0,0);
+}
+
+function enterHostMode(fresh=false){
+  detachDiscovery();
+  detachRemote();
+  appMode='host';
+  try{history.replaceState({},'',location.pathname+'?host=1')}catch{}
+  if(fresh){
+    s=null;
+    try{localStorage.removeItem(key);localStorage.removeItem('jam.live.meta')}catch{}
+  }
+  if(s){
+    let a=r();
+    a.limit??=60000;
+    if(!a.turns){a.turns=[];a.legacy=a.time}
+    show();save();
+    keepAwake(true);
+  }else{
+    setup();
+  }
+  let prevLive=loadLiveMeta();
+  if(!fresh&&prevLive&&prevLive.code&&getDbUrl()){
+    live.autoPause=prevLive.autoPause!==false;
+    live.allowPauseBuzz=prevLive.allowPauseBuzz!==false;
+    startLiveRoom(prevLive.code);
+  }else{
     updateHeaderControls();
-    if(s)show();else setup();
   }
 }
 
@@ -342,15 +531,12 @@ function openLivePanel(){
 function openFirebaseConfigModal(onSuccess=null){
   let existing=getDbUrl();
   activeModal='fbconfig';
-  modal('Connect Firebase Realtime DB',`
-    <p>Paste your Firebase <b>Realtime Database URL</b> to enable live participant buzzers across Wi-Fi and mobile data.</p>
+  modal('Firebase Realtime DB',`
+    <p>Current Firebase <b>Realtime Database URL</b> used for live participant buzzers:</p>
     <label for=fbUrlInput>Realtime Database URL</label>
     <input id=fbUrlInput type=url placeholder="https://your-app-default-rtdb.asia-southeast1.firebasedatabase.app" value="${esc(existing)}">
     <p id=fbErr class=red style="margin-top:8px"></p>
-    <div class="toast-bar" style="margin-top:12px">
-      <b>Quick tip:</b> In Firebase Console → <i>Build → Realtime Database</i>, pick <b>Singapore (asia-southeast1)</b> for lowest latency in India. For permanent GitHub Pages hosting, you can also paste this URL into <code class=mono>FIREBASE_CONFIG</code> at the top of this HTML file.
-    </div>
-    <button class="wide primary actions" id=fbSaveBtn>Connect &amp; Start Live Room</button>
+    <button class="wide primary actions" id=fbSaveBtn>Save &amp; Connect</button>
   `);
   $('fbSaveBtn').onclick=()=>{
     let u=cleanDbUrl($('fbUrlInput').value);
@@ -440,23 +626,15 @@ function endLiveRoom(){
 function syncRoom(forceMeta=false){
   if(!live.active||!fbDb)return;
   let roomRef=fbDb.ref('rooms/'+live.code);
-  if(forceMeta){
-    roomRef.child('meta').update({
-      hostId:live.hostId,
-      autoPause:live.autoPause,
-      allowPauseBuzz:live.allowPauseBuzz,
-      buzzerOpen:live.buzzerOpen,
-      buzzerEpoch:live.epoch,
-      updatedAt:firebase.database.ServerValue.TIMESTAMP
-    }).catch(()=>{});
-  }else{
-    roomRef.child('meta').update({
-      autoPause:live.autoPause,
-      allowPauseBuzz:live.allowPauseBuzz,
-      buzzerOpen:live.buzzerOpen,
-      buzzerEpoch:live.epoch
-    }).catch(()=>{});
-  }
+  let metaObj={
+    autoPause:live.autoPause,
+    allowPauseBuzz:live.allowPauseBuzz,
+    buzzerOpen:live.buzzerOpen,
+    buzzerEpoch:live.epoch,
+    updatedAt:firebase.database.ServerValue.TIMESTAMP
+  };
+  if(forceMeta)metaObj.hostId=live.hostId;
+  roomRef.child('meta').update(metaObj).catch(()=>{});
 
   let payload;
   if(!s){
@@ -534,11 +712,10 @@ function onHostBuzzSnapshot(raw){
   });
 
   live.buzzes=list;
-  renderLiveBuzzStrip();
+  renderLiveBuzzStrip(newOnes.length>0);
 
   if(!list.length)return;
 
-  // Auto-pause on first buzz when timer is running
   if(running&&live.autoPause){
     tick();
     if(running){
@@ -551,7 +728,6 @@ function onHostBuzzSnapshot(raw){
     }
   }
 
-  // If ruling modal is ALREADY open, live-update it without losing host inputs!
   if(box.open){
     if(activeModal==='single'){
       updateSingleBuzzStrip();
@@ -584,7 +760,6 @@ function onlinePlayerIndices(){
 }
 
 function refreshLiveUI(){
-  // Update lobby box on setup screen
   let lbox=$('lobbyBox');
   if(lbox){
     let joined=Object.values(live.presence).map(p=>p.name).filter(Boolean);
@@ -597,7 +772,6 @@ function refreshLiveUI(){
       lbox.hidden=true;
     }
   }
-  // Update online dots on scoreboard
   if(s&&$('players')){
     let online=onlinePlayerIndices();
     s.names.forEach((_,i)=>{
@@ -605,7 +779,6 @@ function refreshLiveUI(){
       if(d)d.className='dot '+(online.has(i)?'':'off');
     });
   }
-  // Update modal player list if open
   let ml=$('livePresenceList');
   if(ml&&box.open&&activeModal==='live'){
     ml.innerHTML=renderPresenceChipsHtml();
@@ -635,8 +808,7 @@ function renderPresenceChipsHtml(){
 
 function renderLiveModal(){
   let joinUrl=buildShareUrl(live.code);
-  let stageUrl=buildShareUrl(live.code,'stage');
-  let localWarn=location.protocol==='file:'?'<div class=toast-bar style="border-color:#7f392c;color:#ffa88b"><b>Heads up:</b> You opened this as a local <code class=mono>file://</code>. Host this HTML file on GitHub Pages / Netlify so phones can open the QR link!</div>':'';
+  let localWarn=location.protocol==='file:'?'<div class=toast-bar style="border-color:#7f392c;color:#ffa88b"><b>Heads up:</b> You opened this as a local <code class=mono>file://</code>. Host this HTML file on GitHub Pages so phones can scan the QR link!</div>':'';
   activeModal='live';
   modal('Live Buzzer Room',`
     <div class=center>
@@ -666,7 +838,7 @@ function renderLiveModal(){
   `);
 }
 
-function renderLiveBuzzStrip(){
+function renderLiveBuzzStrip(flash=false){
   let el=$('liveBuzzStrip');
   if(!el)return;
   if(!live.active){el.hidden=true;return}
@@ -677,17 +849,17 @@ function renderLiveBuzzStrip(){
     return;
   }
   let t0=live.buzzes[0].at||0;
-  el.className='buzz-strip hot';
+  el.className='buzz-strip hot'+(flash?' buzz-flash':'');
   el.innerHTML=`<div class="row between"><b class=green>⚡ Live buzzes (${live.buzzes.length})</b><button class=ghost style="padding:4px 8px;font-size:12px" onclick="clearBuzzesNow()">Clear</button></div>
     <div class=buzz-chips>${live.buzzes.map((b,idx)=>`<span class="buzz-chip ${idx===0?'first':''}">#${idx+1} ${esc(b.name)}${idx>0&&b.at&&t0?` <small>+${Math.max(0,b.at-t0)}ms</small>`:''}</span>`).join('')}</div>`;
 }
 
 // =========================================================================
-// ORIGINAL JAM MASTER HOST LOGIC (Enhanced with Live Hooks)
+// ORIGINAL JAM MASTER HOST LOGIC (Enhanced with Live Hooks & Sound Cues)
 // =========================================================================
 function save(){
-  try{localStorage.setItem(key,JSON.stringify(s));if(!live.active)$('storage').textContent='Saved locally'}
-  catch{if(!live.active)$('storage').textContent='Autosave off'}
+  try{localStorage.setItem(key,JSON.stringify(s));if(!live.active&&appMode==='host')$('storage').textContent='Saved locally'}
+  catch{if(!live.active&&appMode==='host')$('storage').textContent='Autosave off'}
   if(live.active)syncRoom();
 }
 
@@ -760,7 +932,7 @@ function createGame(){
     $('error').textContent='Enter at least two players and give each a unique name.';
     return;
   }
-  if(valid()){s={names,history:[]};newRound()}
+  if(valid()){s={names,history:[]};keepAwake(true);newRound()}
 }
 function valid(){return $('duration').reportValidity()}
 
@@ -830,7 +1002,7 @@ function tick(){
 
 setInterval(()=>{
   if(appMode==='host')tick();
-  else paintRemoteClock();
+  else if(appMode==='player'||appMode==='stage')paintRemoteClock();
 },40);
 
 function toggle(){
@@ -917,13 +1089,13 @@ function judge(){
 }
 function value(){return major.includes($('why').value)?5:2}
 function update(){let empty=$('why').value===minor.at(-1),ok=$('obj').value&&$('why').value;$('no').disabled=!ok;$('yes').disabled=!ok||empty;$('no').textContent=empty?'Apply −2':'Wrong'+(ok?' −'+value():'');$('yes').textContent='Correct'+(ok&&!empty?' +'+value():'')}
-function rule(win){record('JAM',+$('obj').value,$('why').value,value()*(win?1:-1),$('note').value.trim(),win)}
+function rule(win){ruleChime(win);record('JAM',+$('obj').value,$('why').value,value()*(win?1:-1),$('note').value.trim(),win)}
 
 function bonus(){
   activeModal='bonus';
   modal('Performance bonus','<label for=obj>Player</label><select id=obj>'+options()+'</select><label for=amt>Bonus points</label><select id=amt>'+[1,2,3,4,5].map(v=>'<option>+'+v+'</option>').join('')+'</select><label for=note>Reason · optional</label><input id=note maxlength=200 placeholder="Humour, creativity or performance"><button class="wide primary actions" id=award>Award bonus</button>');
   $('obj').value=r().who;
-  $('award').onclick=()=>record('Bonus',+$('obj').value,'Bonus',+$('amt').value,$('note').value);
+  $('award').onclick=()=>{ruleChime(true);record('Bonus',+$('obj').value,'Bonus',+$('amt').value,$('note').value)};
 }
 
 function resetGame(){
@@ -1036,6 +1208,7 @@ function nextIndex(){return $('next').value===''?(queue.find(q=>q.verdict===1)?.
 function nextPreview(){$('nextName').textContent='Next up · '+s.names[nextIndex()]}
 function commitQueue(){
   let a=r(),batch=Date.now(),next=nextIndex();
+  ruleChime(queue.some(q=>q.verdict===1));
   queue.forEach((q,j)=>a.events.push({kind:'JAM',i:q.i,reason:q.reason,delta:q.verdict*weight(q),note:q.note,at:a.time,old:a.who,batch,order:j+1}));
   a.events.push({kind:'Switch',i:next,reason:'Next speaker',delta:0,note:'',at:a.time,old:a.who,batch});
   a.who=next;done();
@@ -1078,6 +1251,7 @@ function openJoinModal(){
 }
 
 function enterRemoteMode(code,modeType='player'){
+  detachDiscovery();
   detachHostLive();
   detachRemote();
   appMode=modeType;
@@ -1094,10 +1268,10 @@ function enterRemoteMode(code,modeType='player'){
     myIdx:-1,
     spectator:modeType==='stage',
     buzzing:false,
+    banNotified:false,
     refs:{state:null,meta:null,presence:null,buzz:null,myPresence:null}
   };
 
-  // Restore saved seat for this room on refresh
   if(modeType==='player'){
     try{
       let saved=JSON.parse(sessionStorage.getItem('jam.seat.'+remote.code)||'null');
@@ -1105,15 +1279,15 @@ function enterRemoteMode(code,modeType='player'){
     }catch{}
   }
 
-  // Update URL nicely
   try{
     let q=new URLSearchParams();
     q.set('room',remote.code);
     if(modeType==='stage')q.set('view','stage');
-    if(urlDb)q.set('db',urlDb);
+    if(urlDb&&!isDbHardcoded())q.set('db',urlDb);
     history.replaceState({},'',location.pathname+'?'+q.toString());
   }catch{}
 
+  keepAwake(true);
   updateHeaderControls();
   renderRemoteView();
 
@@ -1130,10 +1304,12 @@ function enterRemoteMode(code,modeType='player'){
 
   remote.refs.state.on('value',snap=>{
     let val=snap.val();
+    let prevRound=remote.state?.roundNum;
     remote.loaded=true;
     remote.exists=!!val;
     remote.state=val;
-    // Auto-match name to player index when game starts
+    if(val&&val.roundNum!==prevRound)remote.banNotified=false;
+    if(val&&val.time<30000)remote.banNotified=false;
     if(appMode==='player'&&val&&val.phase==='game'&&!remote.spectator&&remote.myName&&val.names){
       if(remote.myIdx<0||val.names[remote.myIdx]?.toLowerCase()!==remote.myName.toLowerCase()){
         let found=val.names.findIndex(n=>n.toLowerCase()===remote.myName.toLowerCase());
@@ -1162,7 +1338,8 @@ function enterRemoteMode(code,modeType='player'){
 
   remote.refs.presence.on('value',snap=>{
     remote.presence=snap.val()||{};
-    if(appMode==='player'&&remote.state&&(remote.myIdx<0&&!remote.spectator))renderRemoteView();
+    if(appMode==='player'&&remote.state&&(remote.state.phase==='lobby'||(remote.myIdx<0&&!remote.spectator)))renderRemoteView();
+    if(appMode==='stage'&&remote.state?.phase==='lobby')renderRemoteView();
   });
 
   if(appMode==='player'&&(remote.myName||remote.myIdx>=0))registerPresence();
@@ -1211,6 +1388,7 @@ function switchSeat(){
   remote.myIdx=-1;
   remote.spectator=false;
   persistSeat();
+  registerPresence();
   renderRemoteView();
 }
 
@@ -1245,6 +1423,13 @@ function watchAsSpectator(){
   renderRemoteView();
 }
 
+function testLobbyBuzzer(btn){
+  audio();
+  buzzChime(1);
+  try{navigator.vibrate?.([45])}catch{}
+  if(btn){let old=btn.textContent;btn.textContent='Sound & haptics ready ✓';setTimeout(()=>btn.textContent=old,1400)}
+}
+
 function getRemoteElapsed(st){
   if(!st)return 0;
   if(!st.running)return st.time||0;
@@ -1273,7 +1458,7 @@ function firePlayerBuzz(){
   let myName=remote.state.names[myIdx]||remote.myName;
   let bRef=fbDb.ref(`rooms/${remote.code}/buzzes/${remote.buzzEpoch}/p_${myIdx}`);
   bRef.transaction(cur=>{
-    if(cur)return; // already buzzed this epoch
+    if(cur)return;
     return {i:myIdx,name:myName,at:firebase.database.ServerValue.TIMESTAMP};
   },(err)=>{
     if(err){remote.buzzing=false;renderRemoteView()}
@@ -1281,14 +1466,14 @@ function firePlayerBuzz(){
 }
 
 function renderRemoteView(){
-  if(appMode==='host')return;
+  if(appMode==='host'||appMode==='landing')return;
   updateHeaderControls();
   if(!remote.loaded){
     app.innerHTML=`<div class=p-wrap><section class=center><h2>Connecting to room ${esc(remote.code)}…</h2><p>Syncing with JAM Master</p></section></div>`;
     return;
   }
   if(!remote.exists||!remote.state){
-    app.innerHTML=`<div class=p-wrap><section class=center><h2>Room ${esc(remote.code)} not found</h2><p>Ask the JAM Master to start a Live Buzzer room, or check your room code.</p><div class="row actions"><button class=primary onclick="openJoinModal()">Try another code</button><button onclick="goHome()">Go to Host view</button></div></section></div>`;
+    app.innerHTML=`<div class=p-wrap><section class=center><h2>Room ${esc(remote.code)} not found</h2><p>Ask the JAM Master to start a Live Buzzer room, or check your room code.</p><div class="row actions"><button class=primary onclick="openJoinModal()">Try another code</button><button onclick="goHome()">Back to Home</button></div></section></div>`;
     return;
   }
 
@@ -1304,7 +1489,7 @@ function renderRemoteView(){
     }
     let names=st.names||[];
     let t0=remote.buzzes[0]?.at||0;
-    let buzzHero=remote.buzzes.length?`<div class=stage-buzz-hero><b class="caps green">⚡ BUZZED FIRST</b><h2>#1 ${esc(remote.buzzes[0].name)}</h2>${remote.buzzes.length>1?`<div class=buzz-chips style="justify-content:center;margin-top:10px">${remote.buzzes.slice(1).map((b,k)=>`<span class=buzz-chip>#${k+2} ${esc(b.name)} <small>+${Math.max(0,b.at-t0)}ms</small></span>`).join('')}</div>`:''}</div>`:'';
+    let buzzHero=remote.buzzes.length?`<div class="stage-buzz-hero buzz-flash"><b class="caps green">⚡ BUZZED FIRST</b><h2>#1 ${esc(remote.buzzes[0].name)}</h2>${remote.buzzes.length>1?`<div class=buzz-chips style="justify-content:center;margin-top:10px">${remote.buzzes.slice(1).map((b,k)=>`<span class=buzz-chip>#${k+2} ${esc(b.name)} <small>+${Math.max(0,b.at-t0)}ms</small></span>`).join('')}</div>`:''}</div>`:'';
     let lastEvHtml=st.lastEvent?`<div class=toast-bar><b>Latest:</b> ${esc(st.lastEvent.whoName)} · ${esc(st.lastEvent.reason)}${st.lastEvent.note?' — '+esc(st.lastEvent.note):''} <b class="${st.lastEvent.delta<0?'red':'green'}" style="margin-left:6px">${sign(st.lastEvent.delta)||''}</b></div>`:'';
     app.innerHTML=`<div class="row between wrap"><div class=title><b class="green caps">ROUND ${pad(st.roundNum||1)} · ${st.pre?'PRELIMS':'STANDARD'} · ${st.multi?'MULTIPLE':'SINGLE'} BUZZER</b><h1 style="margin-top:6px">${esc(st.topic)||(st.finished?'Round complete':'Just a Minute')}</h1></div><div class="pill">JOIN CODE · <b class=green>${esc(remote.code)}</b></div></div>
     <div class=stage-grid>
@@ -1330,16 +1515,16 @@ function renderRemoteView(){
   if(st.phase==='lobby'){
     let joined=Object.values(remote.presence).map(p=>p.name).filter(Boolean);
     if(!remote.myName&&!remote.spectator){
-      app.innerHTML=`<div class=p-wrap><section><b class="green caps">ROOM ${esc(remote.code)} · LOBBY</b><h1 style="margin-top:6px">Join the round</h1><p>Enter your name so the JAM Master can add you to the roster.</p><label for=lobbyNameInput>Your name</label><input id=lobbyNameInput maxlength=48 placeholder="e.g. Shaurya" autocomplete=name><p id=lobbyErr class=red></p><button class="wide primary actions" onclick="joinLobbyAsName()">Join Lobby</button><button class="wide ghost" style="margin-top:8px" onclick="watchAsSpectator()">Watch as Spectator</button></section></div>`;
+      app.innerHTML=`<div class=p-wrap><section><b class="green caps">ROOM ${esc(remote.code)} · LOBBY</b><h1 style="margin-top:6px">Join the round</h1><p>Enter your name so the JAM Master can add you to the roster.</p><label for=lobbyNameInput>Your name</label><input id=lobbyNameInput maxlength=48 placeholder="Your name" autocomplete=name><p id=lobbyErr class=red></p><button class="wide primary actions" onclick="joinLobbyAsName()">Join Lobby</button><button class="wide ghost" style="margin-top:8px" onclick="watchAsSpectator()">Watch as Spectator</button></section></div>`;
       $('lobbyNameInput')?.focus();
       $('lobbyNameInput')?.addEventListener('keydown',e=>{if(e.key==='Enter')joinLobbyAsName()});
       return;
     }
-    app.innerHTML=`<div class=p-wrap><section class=center><b class="green caps">ROOM ${esc(remote.code)} · WAITING TO START</b><h2 style="margin-top:10px">You're in, ${esc(remote.myName||'Spectator')}!</h2><p>Your buzzer will appear automatically as soon as the JAM Master starts the round.</p><div class=buzz-chips style="justify-content:center;margin-top:16px">${joined.map(n=>`<span class=buzz-chip><span class=dot></span>${esc(n)}</span>`).join('')}</div><button class="ghost" style="margin-top:16px" onclick="remote.myName='';remote.spectator=false;persistSeat();renderRemoteView()">Change name</button></section></div>`;
+    app.innerHTML=`<div class=p-wrap><section class=center><b class="green caps">ROOM ${esc(remote.code)} · WAITING TO START</b><h2 style="margin-top:10px">You're in, ${esc(remote.myName||'Spectator')}!</h2><p>Your buzzer will appear automatically as soon as the JAM Master starts the round.</p><div class=buzz-chips style="justify-content:center;margin-top:16px">${joined.map(n=>`<span class=buzz-chip><span class=dot></span>${esc(n)}</span>`).join('')}</div><button class="wide" style="margin-top:18px" onclick="testLobbyBuzzer(this)">Test Buzzer &amp; Sound</button><button class="ghost" style="margin-top:10px" onclick="remote.myName='';remote.spectator=false;persistSeat();renderRemoteView()">Change name</button></section></div>`;
     return;
   }
 
-  // PARTICIPANT VIEW: SEAT SELECTION (GAME ALREADY STARTED)
+  // PARTICIPANT VIEW: SEAT SELECTION
   let names=st.names||[];
   if(!remote.spectator&&(remote.myIdx<0||remote.myIdx>=names.length)){
     let taken=new Set(Object.values(remote.presence).map(p=>p.playerIdx).filter(i=>Number.isInteger(i)&&i>=0));
@@ -1424,6 +1609,11 @@ function paintRemoteClock(){
   let leftSec=rem/1000;
   let ban=st.pre&&elapsed>=30000&&!st.finished;
 
+  if(ban&&st.running&&!remote.banNotified){
+    remote.banNotified=true;
+    if(appMode==='player')try{navigator.vibrate?.([30,60,30])}catch{}
+  }
+
   elTime.textContent=clock(rem);
   elTime.style.color=leftSec<=10&&!st.finished?'#ffa88b':'';
 
@@ -1463,24 +1653,10 @@ function paintRemoteClock(){
 // =========================================================================
 if(appMode==='player'||appMode==='stage'){
   enterRemoteMode(urlRoom,appMode);
+}else if(appMode==='host'){
+  enterHostMode(false);
 }else{
-  if(s){
-    let a=r();
-    a.limit??=60000;
-    if(!a.turns){a.turns=[];a.legacy=a.time}
-    show();save();
-  }else{
-    setup();
-  }
-  // Auto-reconnect host live room after accidental refresh
-  let prevLive=loadLiveMeta();
-  if(prevLive&&prevLive.code&&getDbUrl()){
-    live.autoPause=prevLive.autoPause!==false;
-    live.allowPauseBuzz=prevLive.allowPauseBuzz!==false;
-    startLiveRoom(prevLive.code);
-  }else{
-    updateHeaderControls();
-  }
+  showLanding();
 }
 </script></html>
 <!--Copyright 2014 The DM Sans Project Authors (https://github.com/googlefonts/dm-fonts)
