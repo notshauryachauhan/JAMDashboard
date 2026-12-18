@@ -260,6 +260,7 @@ function initFirebase(overrideApiKey=''){
       fbAuth=fbApp.auth();
       fbAuth.onAuthStateChanged(u=>{
         currentUser=u||null;
+        attachPendingListener();
         updateTopControls();
         if(box.open&&box.dataset.modal==='admin')renderAdminModalBody();
       });
@@ -340,7 +341,7 @@ function updateTopControls(){
   }
   if(isAdmin()){
     ab.className='admin-btn on';
-    ab.innerHTML=icon('unlock')+'Admin · Upload';
+    ab.innerHTML=icon('unlock')+'Admin'+(pendingQueue.length?` · ${pendingQueue.length} pending`:' · Upload');
   }else{
     ab.className='admin-btn';
     ab.innerHTML=icon('lock')+'Admin';
@@ -1663,6 +1664,7 @@ function renderAdminModalBody(){
       ${sandboxMode?`<button class=ghost style="font-size:12px" onclick="sandboxMode=false;renderAdminModalBody()">Switch to Cloud Admin</button>`:`<button class=ghost style="font-size:12px;color:var(--red)" onclick="signOutAdmin()">Sign Out</button>`}
     </div>
 
+    ${renderPendingQueueHtml()}
     <label>1. Upload JAM Master CSVs (single or batch)</label>
     <div id=dropzone class=dropzone onclick="$('csvFileInp').click()">
       <b>📂 Drop one or more <code class=mono>.csv</code> files here</b>
@@ -1921,6 +1923,92 @@ async function importBackupJSON(inp){
     alert(`Restored ${arr.length} session(s) successfully!`);
     renderAdminModalBody();
   }catch(e){alert('Could not read backup JSON: '+(e.message||e))}
+}
+
+// =========================================================================
+// PENDING APPROVAL QUEUE (ADMIN ONLY)
+// =========================================================================
+let pendingQueue=[], pendingRef=null;
+
+function attachPendingListener(){
+  if(pendingRef){pendingRef.off();pendingRef=null}
+  if(!fbDb||!isAdmin()){pendingQueue=[];updateTopControls();return}
+  pendingRef=fbDb.ref('jamPending');
+  pendingRef.on('value',snap=>{
+    let raw=snap.val()||{};
+    pendingQueue=Object.entries(raw).map(([subId,o])=>{
+      let norm=normalizeSession(o?.id||subId,o);
+      if(!norm)return null;
+      norm.subId=subId;
+      norm.submittedBy=o?.submittedBy||'';
+      return norm;
+    }).filter(Boolean).sort((a,b)=>(b.uploadedAt||0)-(a.uploadedAt||0));
+    updateTopControls();
+    if(box.open&&box.dataset.modal==='admin')renderAdminModalBody();
+  },()=>{pendingQueue=[];updateTopControls()});
+}
+
+function renderPendingQueueHtml(){
+  if(sandboxMode||!isAdmin())return '';
+  if(!pendingQueue.length){
+    return `<div style="margin-top:12px;padding:10px 12px;border-radius:12px;background:var(--card2);border:1px solid var(--line)"><small>📥 Approval Queue: <b>0 pending</b></small></div>`;
+  }
+  let existingHashes=new Set(sessions.map(s=>s.hash).filter(Boolean));
+  let existingIds=new Set(sessions.map(s=>s.id));
+  return `<div style="margin-top:14px;padding:14px;border-radius:14px;background:#131b11;border:1px solid #4c6436">
+    <div class="row between wrap"><label style="margin:0;color:var(--lime)">📥 Pending Approval Queue (${pendingQueue.length})</label><small>Submitted from shared devices</small></div>
+    ${pendingQueue.map((q,idx)=>{
+      let isDup=existingHashes.has(q.hash);
+      let isUpd=!isDup&&existingIds.has(q.id);
+      let jamCnt=q.logs.filter(l=>l.action==='JAM').length;
+      return `<div class="staged-item ${isDup?'dup':''}" style="margin-top:10px">
+        <div class="row between wrap">
+          <b>${esc(q.title)} <small class=green>(${q.rounds.length}R · ${q.players.length}p · ${jamCnt} JAMs)</small></b>
+          ${q.submittedBy?`<small>by ${esc(q.submittedBy)}</small>`:''}
+        </div>
+        ${isDup?'<small class=red style="display:block;margin-top:4px">⚠ Exact duplicate of an already-published session.</small>':''}
+        ${isUpd?'<small class=blue style="display:block;margin-top:4px">↻ Will update existing session with new rounds.</small>':''}
+        <div class="row wrap" style="margin-top:8px">
+          <input id="pqTitle_${idx}" style="flex:2;padding:7px" value="${esc(q.title)}">
+          <input id="pqDate_${idx}" type=date style="flex:1;padding:7px" value="${esc(q.date)}">
+          <select id="pqTag_${idx}" style="flex:1;padding:7px">${['Practice','Prelims','Semi-Finals','Finals','Fest','Other'].map(t=>`<option ${q.tag===t?'selected':''}>${t}</option>`).join('')}</select>
+        </div>
+        <div class="row actions" style="margin-top:8px">
+          <button class=primary style="padding:8px 12px;font-size:13px" onclick="approvePending(${idx},this)">✓ Approve &amp; Publish</button>
+          <button class=danger style="padding:8px 12px;font-size:13px" onclick="rejectPending('${esc(q.subId)}')">× Reject</button>
+        </div>
+      </div>`;
+    }).join('')}
+  </div>`;
+}
+
+async function approvePending(idx,btn){
+  let q=pendingQueue[idx];
+  if(!q||!fbDb||!isAdmin())return;
+  if(btn){btn.disabled=true;btn.textContent='Approving…'}
+  let clean=Object.assign({},q,{
+    title:($('pqTitle_'+idx)?.value||q.title).trim().slice(0,80),
+    date:$('pqDate_'+idx)?.value||q.date,
+    tag:$('pqTag_'+idx)?.value||q.tag,
+    uploadedAt:Date.now()
+  });
+  let subId=clean.subId;
+  delete clean.subId;
+  try{
+    let upd={};
+    upd['jamStats/sessions/'+clean.id]=clean;
+    upd['jamPending/'+subId]=null;
+    await fbDb.ref().update(upd);
+  }catch(e){
+    alert('Approve failed: '+(e.message||e));
+    if(btn){btn.disabled=false;btn.textContent='Retry Approve'}
+  }
+}
+
+async function rejectPending(subId){
+  if(!fbDb||!isAdmin()||!confirm('Reject and delete this pending submission?'))return;
+  try{await fbDb.ref('jamPending/'+subId).remove()}
+  catch(e){alert('Reject failed: '+(e.message||e))}
 }
 
 // Bootstrap

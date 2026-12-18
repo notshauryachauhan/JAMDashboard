@@ -1904,11 +1904,11 @@ function orderedLog(events){let groups=[];for(let e of events){if(e.batch&&group
 
 function show(){
   let a=r(),end=finished(),online=onlinePlayerIndices();
-  app.innerHTML=`<div class="row between wrap"><div class=title><b class="green caps">ROUND ${pad(s.history.length+1)} · ${a.pre?'PRELIMS':'STANDARD'} · ${a.multi?'MULTIPLE':'SINGLE'} BUZZER</b><h1 style="margin-top:7px">${esc(a.topic)||(end?'Round complete':'Just a Minute')}</h1>${modBannerHtml(a.modifier)}</div><div class="row tools wrap"><button onclick="editRoundDetails()" ${running?'disabled':''} title="Edit topic or spin a modifier">${icon('edit')}Topic / Twist</button><button class="${end?'primary':''}" onclick="openScorecard('round')" ${running?'disabled':''}>${icon('trophy')}Scorecard</button><button onclick="exportCSV()">Export CSV</button><button onclick="resetGame()" ${running?'disabled':''}>New game</button></div></div>
+  app.innerHTML=`<div class="row between wrap"><div class=title><b class="green caps">ROUND ${pad(s.history.length+1)} · ${a.pre?'PRELIMS':'STANDARD'} · ${a.multi?'MULTIPLE':'SINGLE'} BUZZER</b><h1 style="margin-top:7px">${esc(a.topic)||(end?'Round complete':'Just a Minute')}</h1>${modBannerHtml(a.modifier)}</div><div class="row tools wrap"><button onclick="editRoundDetails()" ${running?'disabled':''} title="Edit topic or spin a modifier">${icon('edit')}Topic / Twist</button><button class="${end?'primary':''}" onclick="openScorecard('round')" ${running?'disabled':''}>${icon('trophy')}Scorecard</button><button onclick="openSubmitQueue()" ${running?'disabled':''}>📤 Send to Vault</button><button onclick="exportCSV()">Export CSV</button><button onclick="resetGame()" ${running?'disabled':''}>New game</button></div></div>
   <div class="grid game"><section class=clock><div class=face><svg viewBox="0 0 240 240"><circle cx=120 cy=120 r=112 stroke="#34383c" stroke-width=6 /><circle id=ring cx=120 cy=120 r=112 transform="rotate(-90 120 120)" stroke="var(--lime)" stroke-width=6 pathLength=60 stroke-dasharray="60 60"/><circle cx=120 cy=120 r=100 stroke="#686d71" stroke-width=3 stroke-linecap=butt pathLength=60 stroke-dasharray=".12 .88"/></svg><div class="caps green">${end?'TIME UP':running?'LIVE':a.time?'PAUSED':'READY'}</div><div class=digits id=time></div><small>time remaining</small></div>
   <small>${end?'Overall leader(s)':running?'On the floor':'Next speaker'}</small><h2>${end?s.names.map((_,i)=>i).filter(i=>total(i)===Math.max(...s.names.map((_,j)=>total(j)))).map(name).join(' · '):name(a.who)}</h2>
   <button id=toggle class="wide primary ${running?'danger':''}" onclick="toggle()">${icon(end?'arrow':running?'pause':'play')}${end?'Next round':running?'Pause / JAM':a.time?'Resume':'Start timer'}</button>
-  ${end?`<button class="wide" style="margin-top:10px;border-color:var(--lime);color:var(--lime)" onclick="openScorecard('round')">${icon('trophy')}View &amp; Share Scorecard</button>`:''}
+  ${end?`<button class="wide" style="margin-top:10px;border-color:var(--lime);color:var(--lime)" onclick="openScorecard('round')">${icon('trophy')}View &amp; Share Scorecard</button>`:''} ${end?`<button class="wide" style="margin-top:8px" onclick="openSubmitQueue()">📤 Send Session for Vault Approval</button>`:''}
   <small id=cue></small><div id=liveBuzzStrip class=buzz-strip hidden></div><div class="row tools wrap timerTools"><button onclick="editTime()" ${running?'disabled':''}>Edit timer</button><button onclick="back()" ${running||!a.turns.length?'disabled':''}>↶ Previous pause</button><button onclick="resetClock()" ${running?'disabled':''}>Reset timer</button></div></section>
   <section><div class="row between wrap"><h2>Scoreboard</h2><div class="row tools wrap"><button onclick="changeScore(false)" ${running?'disabled':''}>Edit points</button><button class=red onclick="changeScore(true)" ${running?'disabled':''}>− Penalty</button><button class=green onclick="bonus()" ${running?'disabled':''}>+ Bonus</button></div></div><p><small>${end?'Ranked by total across all rounds.':running?'Pause to change the speaker or rule on a JAM.':'Select a player to change the speaker.'}</small></p><div class="board head"><span>Player</span><span>Talk</span><span title="Objections and bonuses">± Pts</span><span>Total</span></div><div id=players></div><p><small>Talk and ± points are for this round. Total includes all rounds.</small></p>
   <div class="row actions"><button onclick="judge()" ${running||!a.time?'disabled':''}>Log JAM</button><button onclick="undo()" ${running||!a.events.length||a.events.at(-1)?.locked?'disabled':''}>${a.events.at(-1)?.batch?'Undo batch':'Undo last'}</button></div></section></div>
@@ -2628,6 +2628,108 @@ function paintRemoteClock(){
     if(ti)ti.textContent=tSec+'s';
     if(pi)pi.textContent=tot;
   });
+}
+
+// =========================================================================
+// SEND SESSION TO JAM VAULT PENDING QUEUE (NO LOGIN NEEDED ON SHARED DEVICE)
+// =========================================================================
+function vaultHash(str){
+  let h=5381;
+  for(let i=0;i<str.length;i++)h=((h<<5)+h)^str.charCodeAt(i);
+  return (h>>>0).toString(36)+'_'+str.length.toString(36);
+}
+
+function buildVaultSession(title, date, tag, submittedBy){
+  let allRounds=[...s.history, r()];
+  let totals=s.names.map((n,i)=>({player:n, total:total(i)}));
+  let rounds=allRounds.map((a,j)=>({
+    round:j+1,
+    topic:a.topic||'',
+    modifier:a.modifier||'',
+    rows:s.names.map((n,i)=>({
+      player:n,
+      speechSec:+(a.ms[i]/1000).toFixed(3),
+      speechPts:secs(a.ms[i]),
+      adjPts:points(a,i),
+      roundScore:score(a,i)
+    }))
+  }));
+  let logs=[];
+  allRounds.forEach((a,j)=>{
+    a.events.forEach(e=>logs.push({
+      round:j+1,
+      atSec:+(e.at/1000).toFixed(3),
+      player:s.names[e.i]||'',
+      action:e.kind||'',
+      reason:e.reason||'',
+      prevSpeaker:s.names[e.old]||'',
+      points:e.delta||0,
+      note:e.note||'',
+      buzzOrder:e.order||0
+    }));
+  });
+  let fp=JSON.stringify({rounds:rounds.map(x=>[x.round,x.topic,x.rows]),logs});
+  let id=s.vaultId||('s_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,6));
+  return {
+    id,
+    title:(title||'JAM Session').trim().slice(0,80),
+    date:date||new Date().toISOString().slice(0,10),
+    tag:tag||'Practice',
+    submittedBy:(submittedBy||'').trim().slice(0,48),
+    fileName:'Direct submit',
+    hash:vaultHash(fp),
+    uploadedAt:Date.now(),
+    players:[...s.names],
+    totals,
+    rounds,
+    logs
+  };
+}
+
+function openSubmitQueue(){
+  if(running||!s)return;
+  let res=ensureFirebase();
+  if(!res.ok){modal('Send to Vault',`<p class=red>${esc(res.err)}</p><button class="wide actions" onclick="box.close()">Close</button>`);return}
+  activeModal='vault';
+  let today=new Date().toISOString().slice(0,10);
+  let rCnt=s.history.length+1;
+  let firstTopic=s.history[0]?.topic||r().topic||'';
+  let defTitle=s.vaultTitle||(firstTopic?`${today} · ${firstTopic.slice(0,28)}`:`JAM Session · ${today}`);
+  let defTag=s.vaultTag||'Practice';
+
+  modal('📤 Send to Vault Queue',`
+    <p>No admin login needed on this device. This sends all <b>${rCnt} round${rCnt>1?'s':''}</b> (${s.names.length} players) to the pending queue — it goes live on <code class=mono>stats.html</code> once the admin approves it.</p>
+    <label for=vTitle>Session Title</label>
+    <input id=vTitle maxlength=80 value="${esc(defTitle)}">
+    <div class="row between" style="gap:10px">
+      <div style="flex:1"><label for=vDate>Date</label><input id=vDate type=date value="${esc(s.vaultDate||today)}"></div>
+      <div style="flex:1"><label for=vTag>Tag</label><select id=vTag>${['Practice','Prelims','Semi-Finals','Finals','Fest','Other'].map(t=>`<option ${defTag===t?'selected':''}>${t}</option>`).join('')}</select></div>
+    </div>
+    <label for=vBy>JAM Master / Submitted by <small>· optional</small></label>
+    <input id=vBy maxlength=48 placeholder="e.g. Shaurya" value="${esc(s.vaultBy||'')}">
+    <p id=vErr class=red style="margin-top:8px"></p>
+    <button class="wide primary actions" id=vSubBtn>Submit for Approval</button>
+  `);
+
+  $('vSubBtn').onclick=async ()=>{
+    let btn=$('vSubBtn');
+    btn.disabled=true;btn.textContent='Sending…';
+    let title=$('vTitle').value.trim(), date=$('vDate').value, tag=$('vTag').value, by=$('vBy').value.trim();
+    let payload=buildVaultSession(title,date,tag,by);
+    let subId='q_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,6);
+    try{
+      await fbDb.ref('jamPending/'+subId).set(payload);
+      s.vaultId=payload.id;s.vaultTitle=payload.title;s.vaultDate=payload.date;s.vaultTag=payload.tag;s.vaultBy=by;
+      save();show();
+      modal('Sent to Approval Queue ✓',`
+        <p><b class=green>${esc(payload.title)}</b> is waiting in the admin queue. Open <code class=mono>stats.html</code> on your own phone/laptop to approve it.</p>
+        <button class="wide primary actions" onclick="box.close()">Back to Timer</button>
+      `);
+    }catch(e){
+      btn.disabled=false;btn.textContent='Retry Submit';
+      $('vErr').textContent=e.message||String(e);
+    }
+  };
 }
 
 // =========================================================================
